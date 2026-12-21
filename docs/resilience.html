@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Laboratorio interattivo di timeout, retry, backoff, fallback e circuit breaker per agenti AI.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Resilience Lab — Agentic Patterns Lab</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="academy.css?v=2.1.1"><link rel="stylesheet" href="resilience.css?v=2.4.0">
+<script type="module" src="resilience.mjs?v=2.4.0"></script>
+</head>
+<body class="academy resilience-page">
+<a class="skip" href="#experiment">Salta al laboratorio</a>
+<header><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⌘</span><span class="brand-title">Agentic<span>Patterns</span><small>LAB</small></span></a><nav aria-label="Navigazione principale"><a href="./#catalog">Lezioni</a><a href="story.html">Viaggio guidato</a><a href="resilience.html" aria-current="page">Resilience Lab</a><a href="observability.html">Osservabilità</a></nav></header>
+<main>
+<section class="res-hero"><div><p class="eyebrow">Laboratorio di fault injection</p><h1>Quando tutto<br><em>va storto.</em></h1><p>Un servizio smette di rispondere. Come reagisce il supervisor? Modifica i parametri, osserva il circuito e confronta le strategie con lo stesso carico di lavoro.</p><a class="primary-link" href="#experiment">Avvia l’esperimento ↓</a></div><div class="res-hero-visual" aria-hidden="true"><div class="res-chip res-hero-agent">SUPERVISOR</div><div class="res-hero-lines"><span></span><span></span></div><div class="res-targets"><span class="res-chip res-hero-error">PRIMARY<br>TIMEOUT</span><span class="res-chip res-hero-cache">CACHE<br>FALLBACK</span></div></div></section>
+<section id="experiment" aria-labelledby="experiment-title"><div class="res-section-head"><div><p class="eyebrow">Simulazione deterministica</p><h2 id="experiment-title">Configura il guasto</h2></div><span class="res-tag">6 richieste · tempi virtuali</span></div>
+<div class="res-layout">
+<aside class="res-panel res-settings"><h3>Scenario e policy</h3>
+<label for="preset">Scenario</label><select id="preset"><option value="transient">Outage temporaneo</option><option value="persistent">Outage prolungato</option><option value="slow">Servizio lento</option><option value="healthy">Servizio sano</option><option value="custom">Personalizzato</option></select>
+<div class="res-range"><label for="outage">Outage iniziale</label><output id="outage-value" for="outage"></output><input id="outage" type="range" min="0" max="12000" step="250"></div>
+<div class="res-range"><label for="latency">Latenza servizio sano</label><output id="latency-value" for="latency"></output><input id="latency" type="range" min="100" max="2000" step="50"></div>
+<div class="res-range"><label for="timeout">Timeout per tentativo</label><output id="timeout-value" for="timeout"></output><input id="timeout" type="range" min="100" max="2000" step="50"></div>
+<div class="res-range"><label for="retries">Retry aggiuntivi</label><output id="retries-value" for="retries"></output><input id="retries" type="range" min="0" max="3" step="1"></div>
+<label for="strategy">Strategia backoff</label><select id="strategy"><option value="exponential">Esponenziale</option><option value="fixed">Costante</option></select>
+<div class="res-range"><label for="backoff">Attesa iniziale</label><output id="backoff-value" for="backoff"></output><input id="backoff" type="range" min="100" max="800" step="100"></div>
+<div class="res-switch"><label for="breaker">Circuit breaker</label><input id="breaker" type="checkbox" checked></div>
+<div class="res-range"><label for="threshold">Errori consecutivi</label><output id="threshold-value" for="threshold"></output><input id="threshold" type="range" min="1" max="4" step="1"></div>
+<div class="res-range"><label for="cooldown">Cooldown</label><output id="cooldown-value" for="cooldown"></output><input id="cooldown" type="range" min="500" max="4000" step="250"></div>
+<div class="res-switch"><label for="fallback">Fallback su cache</label><input id="fallback" type="checkbox" checked></div>
+<button type="button" class="secondary" id="restore">Ripristina parametri</button></aside>
+<div class="res-workspace">
+<div class="res-metrics" aria-label="Risultato finale simulato"><div><span>Risposte fresche</span><strong id="fresh">–</strong></div><div><span>Degradate</span><strong id="stale">–</strong></div><div><span>Fallite</span><strong id="failed">–</strong></div><div><span>Chiamate evitate</span><strong id="skipped">–</strong></div></div>
+<section class="res-panel" aria-labelledby="live-title"><div class="res-section-head"><h3 id="live-title">Replay dell'esecuzione</h3><span class="res-state" id="circuit">—</span></div>
+<div class="res-graph-wrap"><svg id="res-graph" viewBox="0 0 640 270" role="img" aria-label="Supervisor, servizio primario e cache"><defs><marker id="res-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#67e8f9"/></marker></defs>
+<path class="res-wire" d="M140 135 H220 M380 130 L470 73 M380 140 L470 197" fill="none"/>
+<g class="res-node human" transform="translate(80 135)"><rect x="-60" y="-25" width="120" height="50" rx="8"/><text y="4" text-anchor="middle">Utente</text></g>
+<g id="supervisor-node" class="res-node agent" transform="translate(300 135)"><rect x="-80" y="-32" width="160" height="64" rx="10"/><text y="-5" text-anchor="middle">Supervisor</text><text class="res-node-status" y="13" text-anchor="middle" id="graph-state">CLOSED</text></g>
+<g id="primary-node" class="res-node tool" transform="translate(545 70)"><rect x="-74" y="-30" width="148" height="60" rx="9"/><text y="-5" text-anchor="middle">Primary API</text><text class="res-node-status" y="13" text-anchor="middle" id="primary-state">OUTAGE</text></g>
+<g id="cache-node" class="res-node tool" transform="translate(545 200)"><rect x="-74" y="-30" width="148" height="60" rx="9"/><text y="-5" text-anchor="middle">Cache</text><text class="res-node-status" y="13" text-anchor="middle">fresh=false</text></g>
+<circle id="packet" r="7" cx="80" cy="135" visibility="hidden"/></svg></div>
+<div class="res-clock"><span>Tempo virtuale</span><output id="cursor">0 ms</output></div><input id="res-seek" aria-label="Tempo virtuale del replay" type="range" min="0" max="1" step="1" value="0">
+<div class="res-controls"><button type="button" id="res-play">Riproduci</button><button type="button" class="secondary" id="res-step">Passo →</button><button type="button" class="secondary" id="res-reset">Ricomincia</button><label for="res-speed">Velocità</label><select id="res-speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+<div id="active-event" class="res-active"><strong>In attesa</strong></div>
+<p class="small" id="progress-note">Il replay visualizza il modello, non una chiamata reale.</p>
+</section>
+<section class="res-panel" aria-labelledby="timeline-title"><div class="res-section-head"><h3 id="timeline-title">Timeline delle richieste</h3><span class="small">Scala unica · ms virtuali</span></div><div class="res-timeline-wrap"><svg id="res-timeline" role="img" aria-label="Timeline virtuale delle sei richieste con tentativi, attese e fallback"></svg></div><div class="res-legend"><span><i class="ok"></i>Primaria OK</span><span><i class="err"></i>Timeout</span><span><i class="wait"></i>Backoff</span><span><i class="cached"></i>Cache</span><span><i class="skip-call"></i>Skip circuito</span></div><div id="request-results"></div></section>
+</div></div></section>
+<section class="res-panel res-compare" aria-labelledby="compare-title"><div class="res-section-head"><div><h2 id="compare-title">Stesso scenario. Tre strategie.</h2><p class="small">Le richieste arrivano ogni 1.500 ms virtuali e vengono servite in ordine, una alla volta.</p></div><button type="button" class="secondary" id="export-trace">Esporta trace v1</button></div><div id="comparison"></div><p class="small">La latenza media include il tempo di coda. La cache è sempre disponibile nel modello; una risposta degradata non equivale a una fresca. Nessuna misura di SLA, costo o performance reale.</p></section>
+<section class="res-panel res-log" aria-labelledby="log-title"><h2 id="log-title">Registro decisioni e messaggi</h2><div id="decision-log"></div></section>
+<section class="res-explanation"><div><h2>Come funziona il circuito?</h2><p><strong>Closed:</strong> consente le chiamate. Dopo la soglia di timeout consecutivi passa a <strong>Open</strong> e blocca nuovi tentativi. Al termine del cooldown, la prossima chiamata passa in <strong>Half-open</strong>: se riesce si chiude, se fallisce riapre.</p></div><div><h2>Assunzioni del modello</h2><p>Il servizio è indisponibile se il tentativo inizia prima del termine dell'outage. Se è disponibile, risponde dopo la latenza configurata, entro il timeout incluso. Una decisione o risposta interna dura 1 ms virtuale e la cache 100 ms. Nessun jitter, concorrenza o effetto collaterale reale.</p><a href="./?pattern=retry-fallback#lesson">Apri il pattern Retry / Fallback →</a></div></section>
+</main><footer><span>Agentic Patterns Lab · Progetto didattico non commerciale</span><nav aria-label="Informazioni legali"><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a></nav></footer>
+</body></html>

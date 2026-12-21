@@ -29,3 +29,7 @@ Trace Explorer come seconda isola React. BarSparkline di Bklit UI dal registry M
 ## Incremento V2.3
 
 Viaggio guidato a scorrimento naturale: Tool Calling, Agents as Tools, Handoff, Parallel, MCP locale, A2A locale. Le scene hanno controlli indipendenti e il medesimo modello di trace del playground; i confini sono calcolati dai tempi, inclusi avvii simultanei e risposte concorrenti. Nessuna seconda animazione temporizzata o scroll hijacking. L’indice riutilizza solo markTicks del componente MIT Scroll Index di Kokonut UI, senza React/Tailwind aggiuntivi; il resto è originale. React Bits (MIT + Commons Clause) resta riferimento estetico, non sorgente redistribuito.
+
+## Incremento V2.4
+
+Resilience Lab: modello deterministico separato dalla vista. Arrivi fissi, servizio sequenziale, fault in base all’istante di avvio della chiamata, timeout inclusivo sulla latenza, circuit breaker a errori consecutivi con una singola prova dopo cooldown, cache sempre disponibile e dichiarata non fresca. Il backoff non viene eseguito se il circuito è già aperto; ogni retry successivo passa dal gate. Non è un benchmark, né un’implementazione concorrente production-ready; nessun jitter o side effect reale. Il replay Anime.js usa gli eventi del modello e l’export v1 non dichiara telemetria misurata. La comparazione usa la medesima sequenza di arrivi, ma le diverse policy possono modificare la coda e gli istanti di chiamata.

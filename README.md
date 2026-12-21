@@ -110,3 +110,9 @@ Build: `cd frontend && npm ci && npm run build:observability`. Sorgenti e attrib
 ### V2.3 · Viaggio guidato
 
 [Sei capitoli interattivi](docs/story.html) dal tool calling ad A2A: ogni passo deriva dai confini temporali della trace v1, senza sceneggiature duplicate né benchmark. Indice dei capitoli adattato dalla funzione markTicks di Kokonut UI Scroll Index (MIT, licenza locale), con navigazione da tastiera; diagrammi e animazioni CSS originali senza nuovi package, rispettano prefers-reduced-motion. React Bits non è redistribuito a causa delle condizioni aggiuntive rispetto alla MIT. Nessun servizio remoto, nessun progresso persistito.
+
+### V2.4 · Resilience Lab
+
+[Laboratorio di fault injection](docs/resilience.html): sei richieste sequenziali con arrivi virtuali ogni 1.500 ms. Configura outage, latenza, timeout, retry, backoff fisso/esponenziale, soglia e cooldown del circuit breaker, fallback. Confronta solo timeout, retry e policy personalizzata sullo stesso carico, distinguendo risposte fresche, degradate ed errori. Le durate includono anche la coda e sono esclusivamente simulate. Il modello non esegue richieste HTTP o LLM.
+
+Replay Anime.js locale, transizioni Closed/Open/Half-open, timeline, log ed export JSON v1 importabile nel playground. Il modello JS puro `docs/resilience-model.mjs` è testabile con Node; il caso Python deterministico originale è in `lab/patterns.py`. Nessuna nuova dipendenza, account, cookie o persistenza.
