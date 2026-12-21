@@ -1,15 +1,16 @@
 import { animate } from './vendor/anime.esm.min.js';
-import {clampTime,eventState,nextStep,frame} from './replay.mjs';
+import {clampTime,eventState,nextStep,frame,validateTrace} from './replay.mjs';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const colors={human:'#b57929',agent:'#234e78',tool:'#0b8d7c'};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let traces=[], trace, cursor=0, animation=null, packetMap=new Map(), seats=new Map(), rows=new Map();
+let traces=[], imported=new Set(), trace, cursor=0, animation=null, packetMap=new Map(), seats=new Map(), rows=new Map();
 const svg=(tag,attrs,text)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el};
 function stop(){if(animation){animation.cancel();animation=null}$('play').textContent=reduced?'Passo successivo':'Riproduci'}
 function select(t){
  stop();trace=t;cursor=0;packetMap=new Map();seats=new Map();rows=new Map();
+ $('mode').textContent=(imported.has(t.id)?'Importata · ':'')+({synthetic:'Simulazione', 'local-mcp':'MCP SDK locale', 'framework-mock':'SDK con mock'}[t.mode]);
  $('title').textContent=t.title;$('description').textContent=t.description;$('takeaway').textContent=t.takeaway;
  $('seek').max=t.duration_ms;$('graph').replaceChildren(svg('title',{id:'graph-title'},t.title));
  $('events').replaceChildren();
@@ -59,8 +60,32 @@ function play(){
 function advance(){stop();render(nextStep(trace,cursor))}
 $('play').addEventListener('click',play);$('step').addEventListener('click',()=>trace&&advance());$('reset').addEventListener('click',()=>{if(trace){stop();render(0)}});$('seek').addEventListener('input',e=>{if(trace){stop();render(Number(e.target.value))}});$('speed').addEventListener('change',()=>{if(animation){stop();play()}});
 if(reduced){$('play').textContent='Passo successivo';$('status').textContent='Movimento ridotto attivo: la riproduzione avanza per passi.'}
+function addTrace(t){
+ validateTrace(t);
+ if(traces.some(x=>x.id===t.id))throw Error('ID trace già presente: '+t.id);
+ traces.push(t);
+ const b=document.createElement('button');b.type='button';b.textContent=t.title;b.dataset.id=t.id;
+ b.addEventListener('click',()=>select(t));$('patterns').append(b);
+}
+$('trace-file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>1000000)throw Error('File troppo grande (massimo 1 MB)');
+  const data=JSON.parse(await file.text()), items=Array.isArray(data)?data:[data];
+  if(items.length<1||items.length>10)throw Error('Importa da 1 a 10 tracce per volta');
+  const ids=new Set(traces.map(t=>t.id));
+  for(const t of items){validateTrace(t);if(ids.has(t.id))throw Error('ID trace già presente: '+t.id);ids.add(t.id)}
+  for(const t of items){imported.add(t.id);addTrace(t)}
+  select(items[0]);$('import-status').textContent=items.length+' tracce caricate in memoria. Nessun upload.';
+ }catch(err){$('import-status').textContent=err.message}finally{e.target.value=''}
+});
 try{
- const response=await fetch('./data/patterns.json');if(!response.ok)throw Error('HTTP '+response.status);traces=await response.json();
- for(const t of traces){const b=document.createElement('button');b.type='button';b.textContent=t.title;b.dataset.id=t.id;b.addEventListener('click',()=>select(t));$('patterns').append(b)}
+ const response=await fetch('./data/patterns.json');if(!response.ok)throw Error('HTTP '+response.status);
+ for(const t of await response.json())addTrace(t);
  select(traces[0]);
+ try{
+  const local=await fetch('./data/mcp-local.json');
+  if(local.ok)addTrace(await local.json());
+ }catch(err){$('status').textContent='Trace MCP locale non disponibile: '+err.message}
+
 }catch(e){$('title').textContent='Impossibile caricare le tracce';$('status').textContent='Avvia il sito con python -m http.server 8000 --directory docs. '+e.message}

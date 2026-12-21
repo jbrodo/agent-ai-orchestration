@@ -9,11 +9,11 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./">Agentic<span>Patterns</span> Lab</a><nav><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a><a href="https://github.com/jbrodo/agent-ai-orchestration" rel="noreferrer">GitHub ↗</a></nav></header>
+<header><a class="brand" href="./">Agentic<span>Patterns</span> Lab</a><nav><a href="frameworks.html">Framework</a><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a><a href="https://github.com/jbrodo/agent-ai-orchestration" rel="noreferrer">GitHub ↗</a></nav></header>
 <main>
 <section class="hero"><p class="eyebrow">Laboratorio interattivo · Python + Anime.js</p><h1>Come collaborano<br>gli agenti AI?</h1><p>Esplora i pattern di orchestrazione seguendo ogni messaggio, dalla richiesta al risultato. Nessuna chiave API necessaria.</p></section>
-<div class="layout"><aside><h2>Pattern</h2><div id="patterns"></div><p class="small">Tracce sintetiche generate da esempi Python deterministici.</p></aside>
-<section class="workspace" aria-labelledby="title"><div class="top"><div><p class="eyebrow">Replay didattico</p><h2 id="title">Caricamento…</h2><p id="description"></p></div><span class="tag">Simulazione</span></div>
+<div class="layout"><aside><h2>Pattern</h2><div id="patterns"></div><p class="small">Simulazioni e replay da SDK locali. Tempi virtuali, non benchmark.</p><div class="import"><label for="trace-file">Importa trace JSON locale</label><input id="trace-file" type="file" accept=".json,application/json"><p class="small">Resta nel browser; non viene caricata su server.</p><p id="import-status" role="status" class="small"></p></div></aside>
+<section class="workspace" aria-labelledby="title"><div class="top"><div><p class="eyebrow">Replay didattico</p><h2 id="title">Caricamento…</h2><p id="description"></p></div><span class="tag" id="mode">Simulazione</span></div>
 <div class="graph"><svg id="graph" viewBox="0 0 700 340" role="img" aria-labelledby="graph-title"><title id="graph-title">Grafo delle comunicazioni</title></svg></div>
 <div class="legend"><span><i class="human"></i> Utente</span><span><i class="agent"></i> Agente</span><span><i class="tool"></i> Tool</span><span><i class="message"></i> Messaggio</span><span><i class="error"></i> Errore</span></div>
 <div class="controls"><button id="play" type="button">Riproduci</button><button id="reset" type="button" class="secondary">Ricomincia</button><button id="step" type="button" class="secondary">Passo →</button><label for="speed">Velocità</label><select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>

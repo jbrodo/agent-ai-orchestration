@@ -19,3 +19,9 @@ Le suite verificano fixture, comportamento dei pattern, intervalli temporali, co
 7. Attiva la preferenza di movimento ridotto: Riproduci diventa Passo successivo.
 8. Verifica con tastiera, schermo stretto, console e pannello Network. Nessun errore JS; tutte le risorse del viewer devono provenire dalla stessa origine. In Application/Storage, nessun cookie o dato persistente creato dal viewer. I log del server sono un aspetto separato.
 9. Controlla link Privacy e Licenze. La bozza privacy va completata prima della pubblicazione.
+
+## Integrazioni opzionali
+
+- La suite Python esegue un vero client/server MCP stdio quando il relativo SDK è installato. I test degli adapter sono saltati se i rispettivi framework non sono installati.
+- In browser, seleziona MCP locale · SDK e verifica l'etichetta, le operazioni tools/list, resources/read, prompts/get, tools/call e il risultato 42.
+- Importa una trace JSON da build/ (nessun upload), verifica che appaia nel catalogo; importa un JSON malformato o una trace con nodo inesistente e verifica il messaggio di errore.

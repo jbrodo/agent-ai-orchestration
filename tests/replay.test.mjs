@@ -35,3 +35,20 @@ test('fallback records errors, backoff and recovery',()=>{
  assert.equal(frame(t,1800).active.length,0);
  assert.equal(t.result.fresh,false);
 });
+
+import {validateTrace} from '../docs/replay.mjs';
+test('all bundled fixtures validate including real SDK trace',()=>{
+ for(const t of traces) assert.equal(validateTrace(t),t);
+ const mcp=JSON.parse(readFileSync(new URL('../docs/data/mcp-local.json',import.meta.url)));
+ assert.equal(validateTrace(mcp).mode,'local-mcp');
+});
+test('rejects invalid trace nodes, event references and durations',()=>{
+ const t=structuredClone(traces[0]);
+ t.nodes[0].x='not a number';
+ assert.throws(()=>validateTrace(t));
+ const broken=structuredClone(traces[0]);
+ broken.events[0].target='missing';
+ assert.throws(()=>validateTrace(broken));
+ const bad=structuredClone(traces[0]);bad.duration_ms=99999999;
+ assert.throws(()=>validateTrace(bad));
+});

@@ -1,0 +1,13 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"><title>Framework — Agentic Patterns Lab</title><link rel="stylesheet" href="style.css"></head><body><header><a class="brand" href="./">← Agentic Patterns Lab</a><nav><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a></nav></header><article>
+<p class="eyebrow">Laboratorio comparativo</p><h1>Un contratto, quattro runtime</h1><p>Lo scenario è identico: interrogare una funzione stock locale per il prodotto ABC e ottenere 42. Nessuna chiamata a un modello esterno. Le tracce si generano nel laboratorio Python e si importano nel viewer, senza upload.</p>
+<h2>Pydantic AI</h2><p>FunctionModel produce una richiesta strutturata di tool; il runtime esegue il callback e torna al modello di test. Focus: contratto tipizzato e tool loop.</p>
+<h2>Strands Agents</h2><p>Un provider scripted emette gli eventi di streaming per una tool call e una risposta. Focus: contratto degli eventi di un agent loop.</p>
+<h2>LangChain</h2><p>Un fake chat model emette una tool call e una risposta prefissata; create_agent deve invocare realmente il tool per superare la verifica. Focus: agent loop e messaggi.</p>
+<h2>LangGraph</h2><p>StateGraph collega START, nodo stock, END. Focus: controllo esplicito, non una scelta del modello. Nessun LLM.</p>
+<p><strong>Stato:</strong> adapter predisposti e test condizionali; SDK non disponibili nell'ambiente di sviluppo. Non sono ancora validati end-to-end. Nessuna trace viene pubblicata come risultato reale se l'adapter non è stato eseguito.</p>
+<h2>Avvio locale</h2><pre>python -m venv .venv
+# attiva l'ambiente virtuale
+python -m pip install -r requirements-lab.txt
+python -m lab.compare --framework all</pre><p>Importa build/framework-traces.json dalla pagina principale. Il file viene scritto soltanto per gli adapter riusciti; il comando riporta SDK mancanti o fallimenti. L'installazione richiede connessione a PyPI ma non servizi a pagamento.</p>
+<h2>MCP SDK locale</h2><p>Separatamente, il pattern MCP locale è stato acquisito da client e server reali su stdio. L'animazione usa tempi virtuali e non è una cattura pacchetti.</p><pre>python -m lab.mcp_client --output build/mcp-local.json</pre>
+<p><a href="./">Torna alle animazioni</a> · <a href="https://github.com/jbrodo/agent-ai-orchestration/tree/main/lab/adapters" rel="noreferrer">Codice degli adapter</a></p></article></body></html>

@@ -27,10 +27,27 @@ Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 incluso localmente, sen
 - **Agents as Tools**: delega con ritorno del controllo al supervisore.
 - **Retry / Fallback**: due tentativi, backoff virtuale, recupero con dati marcati come non aggiornati.
 - **MCP Discovery / Call**: simulazione didattica (non traffico MCP reale).
+- **MCP locale · SDK**: sessione FastMCP/ClientSession reale su stdio, discovery, risorsa, prompt e tool; dati sintetici e tempi virtuali.
 - Replay delle comunicazioni, tempo logico, avanzamento manuale e payload.
 - Esecuzione Python pura, dati sintetici, test riproducibili.
 
 I tempi del replay sono simulati, non benchmark di modelli o framework. Non è un sistema multi-agent LLM in produzione.
+
+## SDK locali (facoltativi)
+Il sito statico non richiede SDK aggiuntivi. Per eseguire il vero MCP locale, installa nella tua virtualenv `mcp==1.29.0` e lancia:
+
+```bash
+python -m lab.mcp_client --output build/mcp-local.json
+```
+
+Per gli adapter Pydantic AI, Strands, LangChain e LangGraph con modelli scripted:
+
+```bash
+python -m pip install -r requirements-lab.txt
+python -m lab.compare --framework all
+```
+
+Importa il JSON prodotto dalla pagina principale. Nessun upload, nessun accesso a servizi LLM a pagamento. L'adapter deve invocare realmente una volta il tool e restituire l'output corretto; gli SDK mancanti o falliti non generano risultati fittizi. Le dipendenze dei quattro framework devono ancora essere collaudate insieme (download bloccato nell'ambiente di sviluppo). Per i dettagli: [laboratorio comparativo](design/frameworks.md).
 
 ## Verifica
 
