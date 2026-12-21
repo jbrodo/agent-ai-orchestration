@@ -94,3 +94,9 @@ Contributi: ogni pattern aggiunge spiegazione, esempio, trace sintetica o acquis
 La homepage include un catalogo visuale, un playground a tema scuro e la lezione pilota Parallel Fan-out / Fan-in. Il progresso dei rami e il join derivano dalla stessa trace JSON riprodotta da Anime.js. Nessuna nuova dipendenza runtime: il design system originale usa HTML/CSS/JavaScript e font di sistema. Le pagine secondarie e la migrazione React restano incrementi successivi.
 
 Test del modello didattico: `node --test tests/*.test.mjs`.
+
+### V2.1 · Inspector e microlezioni
+
+Il Message Inspector è un'isola React + Motion, sincronizzata con i confini degli eventi dell'orologio Anime.js. I dieci pattern inclusi hanno guide specifiche e una domanda interattiva; le tracce importate conservano una guida generica. Il bundle è incluso in docs/vendor per GitHub Pages senza build remota.
+
+Per rigenerarlo: `cd frontend && npm ci && npm run build`. Versioni bloccate nel lockfile; licenze runtime in docs/vendor/LICENSE-inspector.txt. Nessuna chiamata a API remote. Kokonut UI, Bklit UI e Lenis sono candidati per incrementi successivi, non dipendenze installate.

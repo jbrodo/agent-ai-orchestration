@@ -17,3 +17,7 @@ Non incorporare CDN, immagini, font remoti o servizi di telemetria di terzi. Imp
 - `python -m unittest discover -s tests -v`
 - `node --test tests/*.test.mjs`
 - Test manuale: scegliere ognuno dei dieci pattern; play, pause, step, seek, reset, velocità e import. Sul parallelo verificare che lo stock termini prima della consegna e che il join non si sblocchi prima di entrambe le risposte. Verificare mobile e movimento ridotto, e l'apertura dei link alle pagine secondarie.
+
+## Incremento V2.1
+
+Isola React/Motion per il Message Inspector: il runtime React gestisce soltanto selezione, payload e transizioni UI; Anime.js possiede ancora il clock. Lo snapshot viene aggiornato ai confini degli eventi, non a ogni frame. Guida e quiz per ciascuna trace inclusa, senza persistenza delle risposte. Pagine Framework e Osservabilità allineate al tema. Bundle e licenze locali, build riproducibile con npm ci e npm run build nella directory frontend. Le librerie UI esterne candidate non sono ancora integrate.

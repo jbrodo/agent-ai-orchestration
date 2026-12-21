@@ -40,9 +40,10 @@ class A2ATests(unittest.TestCase):
                 self.assertEqual(result["error"]["code"],-32001)
                 result=request(server,recorder,parent,"/rpc",{"jsonrpc":"2.0","id":10,"method":"unknown","params":{}})
                 self.assertEqual(result["error"]["code"],-32601)
-            self.assertEqual(sum(s.error for s in recorder.spans()),4) # client/server spans for two failures
         finally:
             server.shutdown();server.server_close();thread.join(timeout=3)
+        self.assertEqual(sum(s.error for s in recorder.spans()),4) # client/server spans for two failures
+        self.assertEqual(len(recorder.spans()),7) # root + three client/server pairs
 
     def test_traceparent_validation(self):
         self.assertIsNone(parse_traceparent("00-"+"0"*32+"-"+"1"*16+"-01"))

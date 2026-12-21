@@ -32,6 +32,12 @@ class PrivacyTests(unittest.TestCase):
             # SVG namespace is a string identifier, not a network request.
             self.assertNotIn(marker,code.replace("http://www.w3.org/2000/svg",""))
         self.assertIn("connect-src 'self'",(ROOT/"index.html").read_text())
-        css=(ROOT/"style.css").read_text()
-        self.assertNotIn("@import",css)
-        self.assertNotIn("url(",css)
+        for name in ("style.css","academy.css"):
+            css=(ROOT/name).read_text()
+            self.assertNotIn("@import",css)
+            self.assertNotIn("url(",css)
+        inspector=(ROOT.parent/"frontend/src/inspector.jsx").read_text()
+        for marker in ("document.cookie","localStorage","sessionStorage","sendBeacon","fetch(","https://","http://"):
+            self.assertNotIn(marker,inspector)
+        self.assertTrue((ROOT/"vendor/inspector.bundle.js").is_file())
+        self.assertTrue((ROOT/"vendor/LICENSE-inspector.txt").is_file())

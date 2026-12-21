@@ -125,8 +125,19 @@ class Handler(BaseHTTPRequestHandler):
                 response["error"]={"code":-32600,"message":"Invalid request"}
             self.respond(200,response)
 
+class LabHTTPServer(ThreadingHTTPServer):
+    # Wait for the worker threads when closing: a response can reach the
+    # client before the handler's span context has finalized.
+    daemon_threads=False
+    block_on_close=True
+
+    def get_request(self):
+        conn,address=super().get_request()
+        conn.settimeout(3)
+        return conn,address
+
 def start_server(recorder):
-    server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    server=LabHTTPServer(("127.0.0.1",0),Handler)
     server.service=StockService(recorder)
     thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":0.05},daemon=True)
     thread.start()

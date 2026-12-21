@@ -1,0 +1,8 @@
+{
+  "name": "agentic-patterns-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {"build":"esbuild src/inspector.jsx --bundle --minify --format=esm --define:process.env.NODE_ENV='\"production\"' --legal-comments=linked --outfile=../docs/vendor/inspector.bundle.js"},
+  "dependencies": {"react":"19.3.1","react-dom":"19.3.1","motion":"15.0.3"},
+  "devDependencies":{"esbuild":"0.28.2"}
+}

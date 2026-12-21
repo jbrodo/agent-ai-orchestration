@@ -1,27 +1,36 @@
 import { animate } from './vendor/anime.esm.min.js';
 import {clampTime,eventState,nextStep,frame,validateTrace,waterfallRows} from './replay.mjs';
 
-import {parallelBranches,branchFrame} from './lesson.mjs';
+import {parallelBranches,branchFrame,inspectorSnapshot} from './lesson.mjs';
+
+import {getGuide} from './lesson-guide.mjs';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const colors={human:'#38213c',agent:'#2b2349',tool:'#3e301a'};
 const accents={human:'#f9a8d4',agent:'#a78bfa',tool:'#fbbf24'};
 const marks={'tool-calling':'↔',parallel:'⑂',handoff:'⇄',sequential:'→',router:'⑃','agents-as-tools':'⊂','retry-fallback':'↻','mcp-simulation':'⇆'};
-let branchRows=[];
+let branchRows=[],nodeGroups=new Map(),inspectorKey='';
+let inspector=()=>{};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let traces=[], imported=new Set(), trace, cursor=0, animation=null, packetMap=new Map(), seats=new Map(), rows=new Map();
+// The interactive inspector is optional; the base replay stays usable if its bundle fails.
+import('./vendor/inspector.bundle.js').then(({createInspector})=>{
+ inspector=createInspector($('inspector-root'),time=>{stop();render(time)});
+ inspectorKey='';if(trace)render(cursor);
+}).catch(()=>{$('inspector-root').textContent='Inspector non disponibile. Usa il registro comunicazioni per esaminare i payload.'});
 const svg=(tag,attrs,text)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el};
 function stop(){if(animation){animation.cancel();animation=null}$('play').textContent=reduced?'Passo successivo':'Riproduci'}
 function select(t){
- stop();trace=t;cursor=0;packetMap=new Map();seats=new Map();rows=new Map();
+ stop();trace=t;cursor=0;packetMap=new Map();seats=new Map();rows=new Map();nodeGroups=new Map();inspectorKey='';
  $('mode').textContent=(imported.has(t.id)?'Importata · ':'')+({synthetic:'Simulazione', 'local-mcp':'MCP SDK locale', 'local-a2a':'A2A subset locale', 'framework-mock':'SDK con mock'}[t.mode]);
  $('title').textContent=t.title;$('description').textContent=t.description;$('takeaway').textContent=t.takeaway;
  $('lesson-name').textContent=t.title;
- $('lesson-guide').textContent=t.id==='parallel'?'Segui due attività indipendenti e osserva quando il supervisore può rispondere.':'Segui i messaggi e confronta chi mantiene il controllo e chi restituisce il risultato.';
+ const guide=getGuide(t,imported.has(t.id));
+ $('lesson-guide').textContent=guide.goal;
  $('lesson-steps').replaceChildren();
- const guide=t.id==='parallel'?['Ricevi la richiesta','Distribuisci il lavoro ai due agenti','Segui i risultati indipendenti','Attendi la barriera di join']:['Identifica i ruoli','Riproduci o avanza per passi','Esamina il payload dei messaggi','Controlla il risultato finale'];
- for(const text of guide){const li=document.createElement('li');li.textContent=text;$('lesson-steps').append(li)}
+ for(const text of guide.steps){const li=document.createElement('li');li.textContent=text;$('lesson-steps').append(li)}
+ buildQuiz(guide);
  buildPilot(t);
  $('seek').max=t.duration_ms;$('graph').replaceChildren(svg('title',{id:'graph-title'},t.title));
  $('events').replaceChildren();
@@ -34,7 +43,7 @@ function select(t){
  for(const n of t.nodes){
   const g=svg('g',{transform:'translate('+n.x+' '+n.y+')'});
   g.append(svg('rect',{x:-72,y:-30,width:144,height:60,rx:11,fill:colors[n.role],stroke:accents[n.role],'stroke-width':1.5}),svg('text',{'text-anchor':'middle',y:1,fill:'white','font-size':15,'font-weight':700},n.label),svg('text',{'text-anchor':'middle',y:18,fill:accents[n.role],'font-size':10},n.role.toUpperCase()));
-  $('graph').append(g);
+  $('graph').append(g);nodeGroups.set(n.id,g);
  }
  for(const e of t.events){
   const circle=svg('circle',{r:8,fill:e.status==='error'?'#fda4af':'#67e8f9',stroke:e.status==='error'?'#d43434':'#d7faff','stroke-width':2,visibility:'hidden'});
@@ -73,12 +82,29 @@ function render(value){
   rows.get(e.id).className='event'+(e.status==='error'?' failed':'')+(active?' active':done?' done':'');
  }
  const current=frame(trace,cursor);
+ const activeNodes=new Set(current.active.flatMap(e=>[e.source,e.target]));
+ for(const [id,g] of nodeGroups)g.classList.toggle('node-active',activeNodes.has(id));
+ const snapshot=inspectorSnapshot(trace,cursor);
+ if(snapshot.key!==inspectorKey){inspectorKey=snapshot.key;inspector(trace,snapshot)}
+
  $('progress-label').textContent=current.completed.length+' / '+trace.events.length;
  $('active-count').textContent=current.active.length;
  $('graph-phase').textContent=current.complete?'Replay completato':current.active.length?current.active.map(e=>e.kind).join(' · '):'In attesa';
  renderPilot(current);
  $('error-count').textContent=current.completed.filter(e=>e.status==='error').length;
  $('result').textContent=current.complete?JSON.stringify(trace.result,null,2):'In attesa…';
+}
+function buildQuiz(guide){
+ const section=$('quiz'),options=$('quiz-options'),legend=$('quiz-question'),feedback=$('quiz-feedback');
+ section.hidden=!guide.question;feedback.textContent='';options.replaceChildren(legend);
+ if(section.hidden)return;
+ legend.textContent=guide.question;
+ guide.choices.forEach((choice,i)=>{
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='radio';input.name='lesson-quiz';input.value=String(i);
+  input.addEventListener('change',()=>{feedback.textContent=(i===guide.correct?'Corretto! ':'Riprova. ')+(i===guide.correct?guide.why:'Rivedi il diagramma e i messaggi.');feedback.className=i===guide.correct?'correct':'retry'});
+  label.append(input,document.createTextNode(choice));options.append(label);
+ });
 }
 function buildPilot(t){
  $('pilot').hidden=t.id!=='parallel'||imported.has(t.id);branchRows=[];$('branches').replaceChildren();
@@ -141,11 +167,13 @@ $('trace-file').addEventListener('change',async e=>{
 try{
  const response=await fetch('./data/patterns.json');if(!response.ok)throw Error('HTTP '+response.status);
  for(const t of await response.json())addTrace(t);
- select(traces.find(t=>t.id==='parallel')||traces[0]);
+
  try{
   const local=await fetch('./data/mcp-local.json');
   if(local.ok)addTrace(await local.json());
   const a2a=await fetch('./data/a2a-local.json');if(a2a.ok)addTrace(await a2a.json());
- }catch(err){$('status').textContent='Trace MCP locale non disponibile: '+err.message}
+ }catch(err){$('status').textContent='Trace locale non disponibile: '+err.message}
+ const requested=new URLSearchParams(location.search).get('pattern');
+ select(traces.find(t=>t.id===requested)||traces.find(t=>t.id==='parallel')||traces[0]);
 
 }catch(e){$('title').textContent='Impossibile caricare le tracce';$('status').textContent='Avvia il sito con python -m http.server 8000 --directory docs. '+e.message}

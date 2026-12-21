@@ -17,3 +17,24 @@ test('unrelated patterns do not receive a parallel lesson',()=>{
  for(const t of traces.filter(t=>t.id!=='parallel'))assert.deepEqual(parallelBranches(t),[]);
  assert.equal(branchFrame([],0).ready,false);
 });
+import {inspectorSnapshot} from '../docs/lesson.mjs';
+import {getGuide} from '../docs/lesson-guide.mjs';
+test('message inspector follows replay boundaries and retains simultaneous messages',()=>{
+ const t=traces.find(t=>t.id==='parallel');
+ const a=inspectorSnapshot(t,600),b=inspectorSnapshot(t,900),c=inspectorSnapshot(t,1900),d=inspectorSnapshot(t,2900);
+ assert.equal(a.active.length,2);
+ assert.equal(a.key,b.key);
+ assert.equal(c.active.length,1);
+ assert.equal(d.active.length,0);
+ assert.equal(d.focus.kind,'response');
+ assert.equal(d.status[d.focus.id],'done');
+});
+test('all bundled lessons have distinct quiz feedback and imported traces use generic guide',()=>{
+ const local=['mcp-local','a2a-local'].map(id=>JSON.parse(readFileSync(new URL('../docs/data/'+id+'.json',import.meta.url))));
+ for(const t of [...traces,...local]){
+  const g=getGuide(t);
+  assert.ok(g.steps.length>=3);
+  assert.ok(g.question&&g.why&&g.choices[g.correct]);
+  assert.equal(getGuide(t,true).question,undefined);
+ }
+});
