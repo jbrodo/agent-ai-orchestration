@@ -28,6 +28,7 @@ Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 incluso localmente, sen
 - **Retry / Fallback**: due tentativi, backoff virtuale, recupero con dati marcati come non aggiornati.
 - **MCP Discovery / Call**: simulazione didattica (non traffico MCP reale).
 - **MCP locale · SDK**: sessione FastMCP/ClientSession reale su stdio, discovery, risorsa, prompt e tool; dati sintetici e tempi virtuali.
+- **A2A locale · HTTP**: sottoinsieme JSON-RPC ispirato a v0.3, Agent Card, Message, Task e Artifact; waterfall di span misurate.
 - Replay delle comunicazioni, tempo logico, avanzamento manuale e payload.
 - Esecuzione Python pura, dati sintetici, test riproducibili.
 
@@ -48,6 +49,24 @@ python -m lab.compare --framework all
 ```
 
 Importa il JSON prodotto dalla pagina principale. Nessun upload, nessun accesso a servizi LLM a pagamento. L'adapter deve invocare realmente una volta il tool e restituire l'output corretto; gli SDK mancanti o falliti non generano risultati fittizi. Le dipendenze dei quattro framework devono ancora essere collaudate insieme (download bloccato nell'ambiente di sviluppo). Per i dettagli: [laboratorio comparativo](design/frameworks.md).
+
+## A2A e osservabilità locale
+Il laboratorio A2A non richiede SDK aggiuntivi: usa HTTP loopback e dati sintetici. Esegue discovery, message/send e tasks/get (sottoinsieme didattico v0.3, non implementazione completa).
+
+```bash
+python -m lab.a2a_local
+# build/a2a-local.json (replay con waterfall misurato)
+# build/a2a-otlp.json (export OTLP JSON locale, sottoinsieme)
+```
+
+Il viewer include una trace acquisita localmente, con replay virtuale e durate misurate separate. Il recorder didattico propaga traceparent; l'SDK OpenTelemetry opzionale non è ancora collaudato in questo ambiente.
+
+```bash
+python -m pip install -r requirements-observability.txt
+python -m lab.otel_sdk
+```
+
+Vedi [guida al tracing e A2A](design/observability.md).
 
 ## Verifica
 

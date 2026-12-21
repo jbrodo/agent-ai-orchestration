@@ -25,3 +25,8 @@ Le suite verificano fixture, comportamento dei pattern, intervalli temporali, co
 - La suite Python esegue un vero client/server MCP stdio quando il relativo SDK è installato. I test degli adapter sono saltati se i rispettivi framework non sono installati.
 - In browser, seleziona MCP locale · SDK e verifica l'etichetta, le operazioni tools/list, resources/read, prompts/get, tools/call e il risultato 42.
 - Importa una trace JSON da build/ (nessun upload), verifica che appaia nel catalogo; importa un JSON malformato o una trace con nodo inesistente e verifica il messaggio di errore.
+
+## A2A e waterfall
+
+- Seleziona A2A locale · HTTP: verifica Agent Card, invio Message, recupero Task, Artifact. Controlla waterfall: servizi supervisor/inventory-agent, trace ID comune, parent server corrispondente al client. I tempi misurati devono essere distinti dai tempi virtuali.
+- Il test Python esegue HTTP loopback, verifica errori JSON-RPC e correlazione reale; il test SDK OpenTelemetry è facoltativo.

@@ -21,7 +21,7 @@ export function validateTrace(t) {
   const validText=v=>typeof v==="string"&&v.length>0&&v.length<=1000;
   if(!t||t.schema_version!==1||!validText(t.id)||!validText(t.title)||
     !validText(t.description)||!validText(t.takeaway)||
-    !["synthetic","local-mcp","framework-mock"].includes(t.mode)||
+    !["synthetic","local-mcp","local-a2a","framework-mock"].includes(t.mode)||
     !Number.isInteger(t.duration_ms)||t.duration_ms<1||t.duration_ms>120000||
     !Array.isArray(t.nodes)||t.nodes.length<1||t.nodes.length>20||
     !Array.isArray(t.events)||t.events.length<1||t.events.length>200||
@@ -43,5 +43,43 @@ export function validateTrace(t) {
     events.add(e.id);
   }
   if(Math.max(...t.events.map(e=>e.end_ms))!==t.duration_ms)throw Error("Durata incoerente");
+  if(t.telemetry!==undefined)validateTelemetry(t.telemetry);
   return t;
+}
+
+/** Parent/child span waterfall; measured time is independent of virtual replay. */
+export function validateTelemetry(t) {
+  if(!t||t.timing!=="measured"||!Number.isFinite(t.duration_ms)||
+    t.duration_ms<=0||t.duration_ms>120000||
+    !Array.isArray(t.spans)||t.spans.length<1||t.spans.length>100)
+    throw Error("Telemetria non valida");
+  const spans=new Map();
+  for(const s of t.spans){
+    if(!s||typeof s.id!=="string"||!/^[a-f0-9]{16}$/.test(s.id)||spans.has(s.id)||
+      typeof s.trace_id!=="string"||!/^[a-f0-9]{32}$/.test(s.trace_id)||
+      typeof s.name!=="string"||s.name.length>150||typeof s.service!=="string"||s.service.length>100||
+      !["ok","error"].includes(s.status)||!Number.isFinite(s.start_ms)||!Number.isFinite(s.end_ms)||
+      s.start_ms<0||s.end_ms<=s.start_ms||s.end_ms>t.duration_ms||
+      !(s.parent_id===null||typeof s.parent_id==="string")) throw Error("Span non valido");
+    spans.set(s.id,s);
+  }
+  for(const s of t.spans){
+    let p=s.parent_id, seen=new Set([s.id]);
+    while(p!==null){
+      if(seen.has(p)||!spans.has(p)||spans.get(p).trace_id!==s.trace_id)throw Error("Gerarchia span non valida");
+      seen.add(p);p=spans.get(p).parent_id;
+    }
+  }
+  return t;
+}
+export function waterfallRows(telemetry) {
+  validateTelemetry(telemetry);
+  const byId=new Map(telemetry.spans.map(s=>[s.id,s]));
+  return [...telemetry.spans].sort((a,b)=>a.start_ms-b.start_ms).map(s=>{
+    let depth=0,p=s.parent_id;
+    while(p!==null){depth++;p=byId.get(p).parent_id}
+    return {...s,depth,duration:s.end_ms-s.start_ms,
+      offset:s.start_ms/telemetry.duration_ms,
+      width:(s.end_ms-s.start_ms)/telemetry.duration_ms};
+  });
 }

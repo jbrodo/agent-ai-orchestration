@@ -18,9 +18,9 @@ Un portale statico in italiano, con esempi riproducibili, diagrammi di sequenza,
 | 0 – Base disponibile | Tool Calling, Parallel Fan-out/Fan-in, Handoff, Sequential Pipeline, Router, Agents as Tools, Retry/Fallback, MCP Discovery/Call (simulazione): Python puro + replay |
 | 1 – Fondamenti | Contratto stock condiviso; quattro adapter locali predisposti con test condizionali. ReAct, tool chains e ulteriori workflow da completare |
 | 2 – Coordinamento | Supervisor, Agents as Tools, conditional DAG, swarm, debate, evaluator, shared state |
-| 3 – Interoperabilità | MCP SDK locale: initialize, discovery, resources/read, prompts/get, tools/call verificati; A2A discovery/task/artifact e async/pub-sub restano da implementare |
+| 3 – Interoperabilità | MCP SDK locale: initialize, discovery, resources/read, prompts/get, tools/call verificati; A2A subset HTTP locale (Agent Card, message/send, tasks/get, artifact) verificato; async/pub-sub e SDK A2A completo da implementare |
 | 4 – Affidabilità | timeout, retry, fallback, circuit breaker, idempotency, saga, checkpoint, human approval |
-| 5 – Trace ed eval | propagazione contesto, span links, cost accounting, trajectory eval, prompt versioning, regression |
+| 5 – Trace ed eval | traceparent, span misurate, OTLP JSON locale e waterfall verificati; SDK OpenTelemetry opzionale da collaudare; span links, cost accounting, trajectory eval, prompt versioning e regression da sviluppare |
 | 6 – Meta-agent | Raven-inspired dynamic graph, memory e skill discovery |
 | 7 – Organizzazioni | Paperclip-inspired heartbeat, task checkout, ruoli, budget e audit |
 

@@ -52,3 +52,22 @@ test('rejects invalid trace nodes, event references and durations',()=>{
  const bad=structuredClone(traces[0]);bad.duration_ms=99999999;
  assert.throws(()=>validateTrace(bad));
 });
+
+import {validateTelemetry,waterfallRows} from '../docs/replay.mjs';
+test('A2A trace has measured waterfall and correlated services',()=>{
+ const t=JSON.parse(readFileSync(new URL('../docs/data/a2a-local.json',import.meta.url)));
+ assert.equal(validateTrace(t).mode,'local-a2a');
+ const rows=waterfallRows(t.telemetry);
+ assert.ok(rows.some(s=>s.service==='supervisor'));
+ assert.ok(rows.some(s=>s.service==='inventory-agent'));
+ assert.equal(new Set(rows.map(s=>s.trace_id)).size,1);
+ assert.equal(rows.filter(s=>s.parent_id===null).length,1);
+ assert.ok(rows.every(s=>s.duration>0&&s.offset>=0&&s.width>0&&s.width<=1));
+});
+test('rejects span cycle and invalid telemetry duration',()=>{
+ const t=JSON.parse(readFileSync(new URL('../docs/data/a2a-local.json',import.meta.url))).telemetry;
+ const cycle=structuredClone(t);cycle.spans[0].parent_id=cycle.spans[0].id;
+ assert.throws(()=>validateTelemetry(cycle));
+ const bad=structuredClone(t);bad.spans[0].end_ms=bad.duration_ms+1;
+ assert.throws(()=>validateTelemetry(bad));
+});

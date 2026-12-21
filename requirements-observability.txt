@@ -1,0 +1,2 @@
+# Optional; no hosted backend or exporter is installed by this requirement.
+opentelemetry-sdk>=1.30,<2

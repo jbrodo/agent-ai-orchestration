@@ -2,3 +2,5 @@
 .error{background:#d43434}.event.failed{border-left:3px solid #d43434;padding-left:9px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.metrics div{background:#edf3f0;padding:12px;border-radius:10px}.metrics span{display:block;color:#405451;font-size:.8rem}.metrics strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
 
 .import{border-top:1px solid #d6dfdb;margin-top:18px;padding-top:14px}.import label{font-weight:700;font-size:.86rem}.import input{display:block;width:100%;margin:8px 0;font:inherit;font-size:.78rem}.import input::file-selector-button{border:1px solid #a9c2b9;background:white;color:#163c35;border-radius:6px;padding:5px;cursor:pointer}
+
+#telemetry{border-top:1px solid #d6dfdb;margin-top:24px;padding-top:12px}.waterfall{overflow-x:auto;background:#edf3f0;border:1px solid #d6dfdb;border-radius:10px}.waterfall svg{min-width:650px}.waterfall+div details{border-bottom:1px solid #dce5df;padding:9px 0;font-size:.85rem}#telemetry[hidden]{display:none}

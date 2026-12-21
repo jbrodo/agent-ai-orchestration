@@ -9,7 +9,7 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./">Agentic<span>Patterns</span> Lab</a><nav><a href="frameworks.html">Framework</a><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a><a href="https://github.com/jbrodo/agent-ai-orchestration" rel="noreferrer">GitHub ↗</a></nav></header>
+<header><a class="brand" href="./">Agentic<span>Patterns</span> Lab</a><nav><a href="observability.html">Osservabilità</a><a href="frameworks.html">Framework</a><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a><a href="https://github.com/jbrodo/agent-ai-orchestration" rel="noreferrer">GitHub ↗</a></nav></header>
 <main>
 <section class="hero"><p class="eyebrow">Laboratorio interattivo · Python + Anime.js</p><h1>Come collaborano<br>gli agenti AI?</h1><p>Esplora i pattern di orchestrazione seguendo ogni messaggio, dalla richiesta al risultato. Nessuna chiave API necessaria.</p></section>
 <div class="layout"><aside><h2>Pattern</h2><div id="patterns"></div><p class="small">Simulazioni e replay da SDK locali. Tempi virtuali, non benchmark.</p><div class="import"><label for="trace-file">Importa trace JSON locale</label><input id="trace-file" type="file" accept=".json,application/json"><p class="small">Resta nel browser; non viene caricata su server.</p><p id="import-status" role="status" class="small"></p></div></aside>
@@ -19,6 +19,6 @@
 <div class="controls"><button id="play" type="button">Riproduci</button><button id="reset" type="button" class="secondary">Ricomincia</button><button id="step" type="button" class="secondary">Passo →</button><label for="speed">Velocità</label><select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 <div class="time"><label for="seek">Tempo virtuale</label><output id="time">0 ms</output></div><input id="seek" type="range" min="0" max="1" value="0" step="1">
 <div class="insight"><strong>Da ricordare</strong><p id="takeaway"></p></div>
-<div class="metrics"><div><span>Messaggi completati</span><strong id="progress-label">0 / 0</strong></div><div><span>Errori completati</span><strong id="error-count">0</strong></div></div><h3>Registro comunicazioni</h3><div id="events" class="events"></div><h3>Risultato</h3><pre id="result">In attesa…</pre><p id="status" role="status"></p></section></div>
+<div class="metrics"><div><span>Messaggi completati</span><strong id="progress-label">0 / 0</strong></div><div><span>Errori completati</span><strong id="error-count">0</strong></div></div><h3>Registro comunicazioni</h3><div id="events" class="events"></div><section id="telemetry" hidden><div class="top"><div><h3>Distributed trace · Waterfall</h3><p class="small">Durate misurate durante l’esecuzione locale. Indipendenti dalla timeline virtuale delle animazioni.</p></div><span class="tag" id="telemetry-duration"></span></div><div class="waterfall"><svg id="waterfall" role="img" aria-label="Waterfall dei parent e child span"></svg></div><div id="span-details" class="events"></div></section><h3>Risultato</h3><pre id="result">In attesa…</pre><p id="status" role="status"></p></section></div>
 </main><footer><span>Progetto didattico non commerciale · nessun tracking applicativo</span><a href="privacy.html">Privacy</a></footer>
 </body></html>

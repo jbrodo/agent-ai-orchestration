@@ -1,5 +1,5 @@
 import { animate } from './vendor/anime.esm.min.js';
-import {clampTime,eventState,nextStep,frame,validateTrace} from './replay.mjs';
+import {clampTime,eventState,nextStep,frame,validateTrace,waterfallRows} from './replay.mjs';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
@@ -10,7 +10,7 @@ const svg=(tag,attrs,text)=>{const el=document.createElementNS(NS,tag);for(const
 function stop(){if(animation){animation.cancel();animation=null}$('play').textContent=reduced?'Passo successivo':'Riproduci'}
 function select(t){
  stop();trace=t;cursor=0;packetMap=new Map();seats=new Map();rows=new Map();
- $('mode').textContent=(imported.has(t.id)?'Importata · ':'')+({synthetic:'Simulazione', 'local-mcp':'MCP SDK locale', 'framework-mock':'SDK con mock'}[t.mode]);
+ $('mode').textContent=(imported.has(t.id)?'Importata · ':'')+({synthetic:'Simulazione', 'local-mcp':'MCP SDK locale', 'local-a2a':'A2A subset locale', 'framework-mock':'SDK con mock'}[t.mode]);
  $('title').textContent=t.title;$('description').textContent=t.description;$('takeaway').textContent=t.takeaway;
  $('seek').max=t.duration_ms;$('graph').replaceChildren(svg('title',{id:'graph-title'},t.title));
  $('events').replaceChildren();
@@ -34,6 +34,24 @@ function select(t){
  }
  for(const b of $('patterns').children)b.setAttribute('aria-pressed',String(b.dataset.id===t.id));
  render(0);
+ renderWaterfall(t);
+}
+function renderWaterfall(t){
+ const section=$('telemetry'),list=$('span-details'),chart=$('waterfall');
+ section.hidden=!t.telemetry;list.replaceChildren();chart.replaceChildren();
+ if(!t.telemetry)return;
+ const rows=waterfallRows(t.telemetry),height=34+rows.length*32;
+ chart.setAttribute('viewBox','0 0 760 '+height);
+ chart.append(svg('title',{},'Waterfall delle operazioni misurate'));
+ for(let tick=0;tick<=4;tick++){
+  const x=300+tick*110;chart.append(svg('line',{x1:x,y1:22,x2:x,y2:height,stroke:'#c7d7d0','stroke-dasharray':'3 4'}),svg('text',{x,y:14,'text-anchor':'middle','font-size':11,fill:'#405451'},(t.telemetry.duration_ms*tick/4).toFixed(2)+' ms'));
+ }
+ rows.forEach((s,i)=>{
+  const y=28+i*32;
+  chart.append(svg('text',{x:8+s.depth*12,y:y+11,'font-size':11,fill:'#14262e'},s.name.slice(0,34)),svg('text',{x:8+s.depth*12,y:y+24,'font-size':9,fill:'#526660'},s.service.slice(0,40)),svg('rect',{x:300+440*s.offset,y:y+3,width:Math.max(1,440*s.width),height:17,rx:3,fill:s.status==='error'?'#d43434':s.service==='supervisor'?'#234e78':'#0b8d7c'}));
+  const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=s.service+' · '+s.name+' · '+s.duration.toFixed(3)+' ms';pre.textContent=JSON.stringify({trace_id:s.trace_id,span_id:s.id,parent_span_id:s.parent_id,start_ms:s.start_ms,end_ms:s.end_ms,status:s.status},null,2);detail.append(summary,pre);list.append(detail);
+ });
+ $('telemetry-duration').textContent=t.telemetry.duration_ms.toFixed(3)+' ms misurati';
 }
 function render(value){
  cursor=clampTime(trace,value);
@@ -86,6 +104,7 @@ try{
  try{
   const local=await fetch('./data/mcp-local.json');
   if(local.ok)addTrace(await local.json());
+  const a2a=await fetch('./data/a2a-local.json');if(a2a.ok)addTrace(await a2a.json());
  }catch(err){$('status').textContent='Trace MCP locale non disponibile: '+err.message}
 
 }catch(e){$('title').textContent='Impossibile caricare le tracce';$('status').textContent='Avvia il sito con python -m http.server 8000 --directory docs. '+e.message}

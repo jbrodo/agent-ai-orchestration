@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "mode": "local-a2a",
+  "id": "a2a-local",
+  "title": "A2A locale · HTTP",
+  "description": "Un supervisor scopre e invoca un agente inventario su HTTP locale.",
+  "takeaway": "A2A comunica obiettivi e restituisce Task e Artifact. Qui si usa un sottoinsieme didattico v0.3 con TCP reale e telemetria correlata.",
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Utente",
+      "role": "human",
+      "x": 100,
+      "y": 170
+    },
+    {
+      "id": "supervisor",
+      "label": "Supervisor",
+      "role": "agent",
+      "x": 350,
+      "y": 170
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory Agent",
+      "role": "agent",
+      "x": 600,
+      "y": 170
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "source": "user",
+      "target": "supervisor",
+      "kind": "request",
+      "payload": {
+        "product_id": "ABC"
+      },
+      "status": "ok",
+      "start_ms": 0,
+      "end_ms": 600
+    },
+    {
+      "id": "e2",
+      "source": "supervisor",
+      "target": "inventory",
+      "kind": "agent-card.get",
+      "payload": {},
+      "status": "ok",
+      "start_ms": 600,
+      "end_ms": 1200
+    },
+    {
+      "id": "e3",
+      "source": "inventory",
+      "target": "supervisor",
+      "kind": "agent-card.result",
+      "payload": {
+        "protocolVersion": "0.3.0",
+        "skill": "stock"
+      },
+      "status": "ok",
+      "start_ms": 1200,
+      "end_ms": 1800
+    },
+    {
+      "id": "e4",
+      "source": "supervisor",
+      "target": "inventory",
+      "kind": "message/send",
+      "payload": {
+        "product_id": "ABC"
+      },
+      "status": "ok",
+      "start_ms": 1800,
+      "end_ms": 2400
+    },
+    {
+      "id": "e5",
+      "source": "inventory",
+      "target": "supervisor",
+      "kind": "task.result",
+      "payload": {
+        "state": "completed",
+        "artifact_count": 1
+      },
+      "status": "ok",
+      "start_ms": 2400,
+      "end_ms": 3000
+    },
+    {
+      "id": "e6",
+      "source": "supervisor",
+      "target": "inventory",
+      "kind": "tasks/get",
+      "payload": {
+        "task_ref": "synthetic-task"
+      },
+      "status": "ok",
+      "start_ms": 3000,
+      "end_ms": 3600
+    },
+    {
+      "id": "e7",
+      "source": "inventory",
+      "target": "supervisor",
+      "kind": "artifact.result",
+      "payload": {
+        "product_id": "ABC",
+        "stock": 42
+      },
+      "status": "ok",
+      "start_ms": 3600,
+      "end_ms": 4200
+    },
+    {
+      "id": "e8",
+      "source": "supervisor",
+      "target": "user",
+      "kind": "response",
+      "payload": {
+        "product_id": "ABC",
+        "stock": 42
+      },
+      "status": "ok",
+      "start_ms": 4200,
+      "end_ms": 4800
+    }
+  ],
+  "duration_ms": 4800,
+  "result": {
+    "product_id": "ABC",
+    "stock": 42
+  },
+  "provenance": {
+    "protocol": "A2A-inspired subset 0.3.0",
+    "transport": "HTTP loopback",
+    "timing": "virtual replay; measured spans",
+    "capture": "application-level",
+    "sdk": "none"
+  },
+  "telemetry": {
+    "timing": "measured",
+    "duration_ms": 5.385908,
+    "spans": [
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "f2ed00e344a5d165",
+        "parent_id": null,
+        "service": "supervisor",
+        "name": "agent.run",
+        "status": "ok",
+        "start_ms": 0.0,
+        "end_ms": 5.385908
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "9a7136cb82a97f49",
+        "parent_id": "f2ed00e344a5d165",
+        "service": "supervisor",
+        "name": "http /.well-known/agent-card.json",
+        "status": "ok",
+        "start_ms": 0.03724,
+        "end_ms": 2.662448
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "e4cbac84e9dd4b2e",
+        "parent_id": "9a7136cb82a97f49",
+        "service": "inventory-agent",
+        "name": "agent-card.get",
+        "status": "ok",
+        "start_ms": 1.759617,
+        "end_ms": 2.273103
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "bd474d85c2ca82e6",
+        "parent_id": "f2ed00e344a5d165",
+        "service": "supervisor",
+        "name": "http /rpc",
+        "status": "ok",
+        "start_ms": 2.795014,
+        "end_ms": 4.017003
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "85ad2268c5024a42",
+        "parent_id": "bd474d85c2ca82e6",
+        "service": "inventory-agent",
+        "name": "a2a.rpc",
+        "status": "ok",
+        "start_ms": 3.476751,
+        "end_ms": 4.144818
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "43b8dc106fc98596",
+        "parent_id": "85ad2268c5024a42",
+        "service": "inventory-agent",
+        "name": "inventory.lookup",
+        "status": "ok",
+        "start_ms": 3.528049,
+        "end_ms": 3.547803
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "7c64cda9cb37116e",
+        "parent_id": "f2ed00e344a5d165",
+        "service": "supervisor",
+        "name": "http /rpc",
+        "status": "ok",
+        "start_ms": 4.038936,
+        "end_ms": 5.369302
+      },
+      {
+        "trace_id": "49b96a0b981cedeb9a082d76b366db0a",
+        "id": "8325968efd587162",
+        "parent_id": "7c64cda9cb37116e",
+        "service": "inventory-agent",
+        "name": "a2a.rpc",
+        "status": "ok",
+        "start_ms": 5.015513,
+        "end_ms": 5.207973
+      }
+    ]
+  }
+}
