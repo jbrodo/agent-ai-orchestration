@@ -18,7 +18,7 @@ Le suite verificano fixture, comportamento dei pattern, intervalli temporali, co
 6. Cambia pattern durante il replay, reset, velocità e scrub: nessun evento del pattern precedente deve rimanere attivo.
 7. Attiva la preferenza di movimento ridotto: Riproduci diventa Passo successivo.
 8. Verifica con tastiera, schermo stretto, console e pannello Network. Nessun errore JS; tutte le risorse del viewer devono provenire dalla stessa origine. In Application/Storage, nessun cookie o dato persistente creato dal viewer. I log del server sono un aspetto separato.
-9. Controlla link Privacy e Licenze. Nell'informativa vanno indicati titolare e contatto. Se una modifica introduce cookie, storage o richieste esterne, aggiorna prima l'informativa e valuta il banner di consenso.
+9. Controlla link Privacy e Licenze. Se una modifica introduce cookie, storage o richieste esterne, aggiorna prima l'informativa e valuta il banner di consenso.
 
 ## Integrazioni opzionali
 
