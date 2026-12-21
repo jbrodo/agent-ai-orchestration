@@ -15,7 +15,7 @@ Un portale statico in italiano, con esempi riproducibili, diagrammi di sequenza,
 ## Roadmap
 | Fase | Pattern e risultati |
 |---|---|
-| 0 – Base disponibile | Tool Calling, Parallel Fan-out/Fan-in, Handoff: Python puro + replay |
+| 0 – Base disponibile | Tool Calling, Parallel Fan-out/Fan-in, Handoff, Sequential Pipeline, Router, Agents as Tools, Retry/Fallback, MCP Discovery/Call (simulazione): Python puro + replay |
 | 1 – Fondamenti | ReAct, typed contracts, validation/retry, tool chains, sequential pipeline, router |
 | 2 – Coordinamento | Supervisor, Agents as Tools, conditional DAG, swarm, debate, evaluator, shared state |
 | 3 – Interoperabilità | MCP discovery/call/resources, A2A discovery/task/artifact, async/pub-sub |

@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from lab.patterns import PATTERNS, parallel, handoff, tool_calling
+from lab.patterns import PATTERNS, parallel, handoff, tool_calling, route, sequential, retry_fallback, agents_as_tools, mcp_simulation
 
 class PatternTests(unittest.TestCase):
     def test_contract(self):
@@ -31,6 +31,31 @@ class PatternTests(unittest.TestCase):
 
     def test_stock(self):
         self.assertEqual(tool_calling()["result"],{"stock":42})
+
+    def test_router(self):
+        for issue, destination in (("invoice","billing"),("broken","support")):
+            t=route(issue)
+            self.assertEqual(t["result"]["assigned_to"],destination)
+            self.assertEqual([e["target"] for e in t["events"] if e["kind"]=="route"],[destination])
+
+    def test_sequence_and_specialist_owner(self):
+        t=sequential()
+        self.assertIn("30 EUR",t["result"]["summary"])
+        for a,b in zip(t["events"],t["events"][1:]):
+            self.assertEqual(a["end_ms"],b["start_ms"])
+        self.assertEqual(agents_as_tools()["events"][-1]["source"],"manager")
+
+    def test_retry_limit(self):
+        t=retry_fallback()
+        errors=[e for e in t["events"] if e["status"]=="error"]
+        self.assertEqual(len(errors),2)
+        self.assertEqual(t["result"]["source"],"cache")
+        self.assertFalse(t["result"]["fresh"])
+
+    def test_mcp_discovery_precedes_call(self):
+        t=mcp_simulation()
+        kinds=[e["kind"] for e in t["events"]]
+        self.assertLess(kinds.index("tools/list.result"),kinds.index("tools/call"))
 
     def test_fixture(self):
         path=Path(__file__).resolve().parents[1]/"docs/data/patterns.json"

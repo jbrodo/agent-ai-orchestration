@@ -15,10 +15,10 @@
 <div class="layout"><aside><h2>Pattern</h2><div id="patterns"></div><p class="small">Tracce sintetiche generate da esempi Python deterministici.</p></aside>
 <section class="workspace" aria-labelledby="title"><div class="top"><div><p class="eyebrow">Replay didattico</p><h2 id="title">Caricamento…</h2><p id="description"></p></div><span class="tag">Simulazione</span></div>
 <div class="graph"><svg id="graph" viewBox="0 0 700 340" role="img" aria-labelledby="graph-title"><title id="graph-title">Grafo delle comunicazioni</title></svg></div>
-<div class="legend"><span><i class="human"></i> Utente</span><span><i class="agent"></i> Agente</span><span><i class="tool"></i> Tool</span><span><i class="message"></i> Messaggio</span></div>
+<div class="legend"><span><i class="human"></i> Utente</span><span><i class="agent"></i> Agente</span><span><i class="tool"></i> Tool</span><span><i class="message"></i> Messaggio</span><span><i class="error"></i> Errore</span></div>
 <div class="controls"><button id="play" type="button">Riproduci</button><button id="reset" type="button" class="secondary">Ricomincia</button><button id="step" type="button" class="secondary">Passo →</button><label for="speed">Velocità</label><select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 <div class="time"><label for="seek">Tempo virtuale</label><output id="time">0 ms</output></div><input id="seek" type="range" min="0" max="1" value="0" step="1">
 <div class="insight"><strong>Da ricordare</strong><p id="takeaway"></p></div>
-<h3>Registro comunicazioni</h3><div id="events" class="events"></div><h3>Risultato</h3><pre id="result">In attesa…</pre><p id="status" role="status"></p></section></div>
+<div class="metrics"><div><span>Messaggi completati</span><strong id="progress-label">0 / 0</strong></div><div><span>Errori completati</span><strong id="error-count">0</strong></div></div><h3>Registro comunicazioni</h3><div id="events" class="events"></div><h3>Risultato</h3><pre id="result">In attesa…</pre><p id="status" role="status"></p></section></div>
 </main><footer><span>Progetto didattico non commerciale · nessun tracking applicativo</span><a href="privacy.html">Privacy</a></footer>
 </body></html>

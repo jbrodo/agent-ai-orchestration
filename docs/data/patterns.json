@@ -38,6 +38,7 @@
         "payload": {
           "product": "ABC"
         },
+        "status": "ok",
         "start_ms": 0,
         "end_ms": 600
       },
@@ -49,6 +50,7 @@
         "payload": {
           "product": "ABC"
         },
+        "status": "ok",
         "start_ms": 600,
         "end_ms": 1200
       },
@@ -60,6 +62,7 @@
         "payload": {
           "stock": 42
         },
+        "status": "ok",
         "start_ms": 1200,
         "end_ms": 1800
       },
@@ -71,6 +74,7 @@
         "payload": {
           "stock": 42
         },
+        "status": "ok",
         "start_ms": 1800,
         "end_ms": 2400
       }
@@ -126,6 +130,7 @@
         "payload": {
           "product": "ABC"
         },
+        "status": "ok",
         "start_ms": 0,
         "end_ms": 600
       },
@@ -137,6 +142,7 @@
         "payload": {
           "product": "ABC"
         },
+        "status": "ok",
         "start_ms": 600,
         "end_ms": 1200
       },
@@ -148,6 +154,7 @@
         "payload": {
           "product": "ABC"
         },
+        "status": "ok",
         "start_ms": 600,
         "end_ms": 1200
       },
@@ -159,6 +166,7 @@
         "payload": {
           "stock": 42
         },
+        "status": "ok",
         "start_ms": 1200,
         "end_ms": 1900
       },
@@ -170,6 +178,7 @@
         "payload": {
           "days": 2
         },
+        "status": "ok",
         "start_ms": 1200,
         "end_ms": 2300
       },
@@ -182,6 +191,7 @@
           "stock": 42,
           "delivery_days": 2
         },
+        "status": "ok",
         "start_ms": 2300,
         "end_ms": 2900
       }
@@ -231,6 +241,7 @@
         "payload": {
           "issue": "invoice"
         },
+        "status": "ok",
         "start_ms": 0,
         "end_ms": 600
       },
@@ -243,6 +254,7 @@
           "issue": "invoice",
           "owner": "billing"
         },
+        "status": "ok",
         "start_ms": 600,
         "end_ms": 1200
       },
@@ -255,6 +267,7 @@
           "owner": "billing",
           "status": "in_review"
         },
+        "status": "ok",
         "start_ms": 1200,
         "end_ms": 2100
       }
@@ -263,6 +276,551 @@
     "result": {
       "owner": "billing",
       "status": "in_review"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "sequential",
+    "title": "Sequential Pipeline",
+    "description": "Tre specialisti elaborano una richiesta in ordine fisso.",
+    "takeaway": "Ogni fase dipende dall'output della precedente. Il codice, non il modello, decide l'ordine.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "read",
+        "label": "Reader",
+        "role": "agent",
+        "x": 265,
+        "y": 75
+      },
+      {
+        "id": "check",
+        "label": "Validator",
+        "role": "agent",
+        "x": 440,
+        "y": 75
+      },
+      {
+        "id": "write",
+        "label": "Writer",
+        "role": "agent",
+        "x": 610,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "read",
+        "kind": "request",
+        "payload": {
+          "order": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "read",
+        "target": "check",
+        "kind": "result",
+        "payload": {
+          "order": "ABC",
+          "quantity": 2,
+          "price": 15
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "check",
+        "target": "write",
+        "kind": "result",
+        "payload": {
+          "total": 30,
+          "valid": true
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "write",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "summary": "Ordine ABC: 30 EUR",
+          "valid": true
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      }
+    ],
+    "duration_ms": 2400,
+    "result": {
+      "summary": "Ordine ABC: 30 EUR",
+      "valid": true
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "router",
+    "title": "Router",
+    "description": "Un router seleziona un solo agente specializzato.",
+    "takeaway": "Il router controlla la destinazione; gli altri rami restano inattivi. Qui la scelta è deterministica.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 95,
+        "y": 170
+      },
+      {
+        "id": "router",
+        "label": "Router",
+        "role": "agent",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "billing",
+        "label": "Billing",
+        "role": "agent",
+        "x": 590,
+        "y": 80
+      },
+      {
+        "id": "support",
+        "label": "Support",
+        "role": "agent",
+        "x": 590,
+        "y": 260
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "router",
+        "kind": "request",
+        "payload": {
+          "issue": "invoice"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "router",
+        "target": "billing",
+        "kind": "route",
+        "payload": {
+          "issue": "invoice"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "billing",
+        "target": "router",
+        "kind": "result",
+        "payload": {
+          "assigned_to": "billing",
+          "status": "received"
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "router",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "assigned_to": "billing",
+          "status": "received"
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      }
+    ],
+    "duration_ms": 2400,
+    "result": {
+      "assigned_to": "billing",
+      "status": "received"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "agents-as-tools",
+    "title": "Agents as Tools",
+    "description": "Il supervisore chiama uno specialista come fosse un tool.",
+    "takeaway": "Lo specialista restituisce un risultato; il supervisore conserva la responsabilità della risposta finale.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 95,
+        "y": 170
+      },
+      {
+        "id": "manager",
+        "label": "Supervisor",
+        "role": "agent",
+        "x": 350,
+        "y": 170
+      },
+      {
+        "id": "expert",
+        "label": "Pricing Agent",
+        "role": "agent",
+        "x": 600,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "manager",
+        "kind": "request",
+        "payload": {
+          "quantity": 3
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "manager",
+        "target": "expert",
+        "kind": "agent.call",
+        "payload": {
+          "quantity": 3
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "expert",
+        "target": "manager",
+        "kind": "agent.result",
+        "payload": {
+          "quote_eur": 45
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "manager",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "quote_eur": 45,
+          "owner": "manager"
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      }
+    ],
+    "duration_ms": 2400,
+    "result": {
+      "quote_eur": 45,
+      "owner": "manager"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "retry-fallback",
+    "title": "Retry / Fallback",
+    "description": "Un tool principale fallisce; dopo un tentativo limitato si usa il backup.",
+    "takeaway": "Un retry limitato su operazioni di sola lettura evita cicli infiniti. Il fallback restituisce dati marcati come tali.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 95,
+        "y": 170
+      },
+      {
+        "id": "manager",
+        "label": "Order Agent",
+        "role": "agent",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "primary",
+        "label": "Primary API",
+        "role": "tool",
+        "x": 590,
+        "y": 80
+      },
+      {
+        "id": "backup",
+        "label": "Backup API",
+        "role": "tool",
+        "x": 590,
+        "y": 260
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "manager",
+        "kind": "request",
+        "payload": {
+          "product": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "manager",
+        "target": "primary",
+        "kind": "tool.call",
+        "payload": {
+          "attempt": 1
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "primary",
+        "target": "manager",
+        "kind": "tool.error",
+        "payload": {
+          "error": "timeout",
+          "attempt": 1
+        },
+        "status": "error",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "manager",
+        "target": "primary",
+        "kind": "tool.call",
+        "payload": {
+          "attempt": 2
+        },
+        "status": "ok",
+        "start_ms": 2100,
+        "end_ms": 2700
+      },
+      {
+        "id": "e5",
+        "source": "primary",
+        "target": "manager",
+        "kind": "tool.error",
+        "payload": {
+          "error": "timeout",
+          "attempt": 2
+        },
+        "status": "error",
+        "start_ms": 2700,
+        "end_ms": 3300
+      },
+      {
+        "id": "e6",
+        "source": "manager",
+        "target": "backup",
+        "kind": "fallback",
+        "payload": {
+          "product": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 3300,
+        "end_ms": 3900
+      },
+      {
+        "id": "e7",
+        "source": "backup",
+        "target": "manager",
+        "kind": "tool.result",
+        "payload": {
+          "stock": 40,
+          "source": "cache",
+          "fresh": false
+        },
+        "status": "ok",
+        "start_ms": 3900,
+        "end_ms": 4500
+      },
+      {
+        "id": "e8",
+        "source": "manager",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "stock": 40,
+          "fresh": false,
+          "source": "cache",
+          "attempts": 2
+        },
+        "status": "ok",
+        "start_ms": 4500,
+        "end_ms": 5100
+      }
+    ],
+    "duration_ms": 5100,
+    "result": {
+      "stock": 40,
+      "fresh": false,
+      "source": "cache",
+      "attempts": 2
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "mcp-simulation",
+    "title": "MCP Discovery / Call",
+    "description": "Simulazione del discovery e di una chiamata MCP tra client e server.",
+    "takeaway": "MCP standardizza l'interfaccia dei tool. Questa traccia educativa non è traffico JSON-RPC reale e presuppone una sessione inizializzata.",
+    "nodes": [
+      {
+        "id": "host",
+        "label": "AI Host",
+        "role": "agent",
+        "x": 95,
+        "y": 170
+      },
+      {
+        "id": "client",
+        "label": "MCP Client",
+        "role": "agent",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "server",
+        "label": "MCP Server",
+        "role": "tool",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "host",
+        "target": "client",
+        "kind": "request",
+        "payload": {
+          "intent": "stock ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "client",
+        "target": "server",
+        "kind": "tools/list",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "server",
+        "target": "client",
+        "kind": "tools/list.result",
+        "payload": {
+          "tools": [
+            {
+              "name": "get_stock"
+            }
+          ]
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "client",
+        "target": "server",
+        "kind": "tools/call",
+        "payload": {
+          "name": "get_stock",
+          "arguments": {
+            "id": "ABC"
+          }
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "server",
+        "target": "client",
+        "kind": "tools/call.result",
+        "payload": {
+          "stock": 42
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "client",
+        "target": "host",
+        "kind": "response",
+        "payload": {
+          "stock": 42,
+          "protocol": "MCP (simulazione)"
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      }
+    ],
+    "duration_ms": 3600,
+    "result": {
+      "stock": 42,
+      "protocol": "MCP (simulazione)"
     }
   }
 ]

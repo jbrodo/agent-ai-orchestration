@@ -1,4 +1,5 @@
 import { animate } from './vendor/anime.esm.min.js';
+import {clampTime,eventState,nextStep,frame} from './replay.mjs';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
@@ -24,7 +25,7 @@ function select(t){
   $('graph').append(g);
  }
  for(const e of t.events){
-  const circle=svg('circle',{r:8,fill:'#f2b642',stroke:'#67461a','stroke-width':1.5,visibility:'hidden'});
+  const circle=svg('circle',{r:8,fill:e.status==='error'?'#d43434':'#f2b642',stroke:e.status==='error'?'#7b1515':'#67461a','stroke-width':1.5,visibility:'hidden'});
   $('graph').append(circle);packetMap.set(e.id,circle);
   const detail=document.createElement('details');detail.className='event';
   const summary=document.createElement('summary');const time=document.createElement('span');time.textContent=e.start_ms+'–'+e.end_ms+' ms';summary.append(time, e.source+' → '+e.target+' · '+e.kind);
@@ -34,14 +35,17 @@ function select(t){
  render(0);
 }
 function render(value){
- cursor=Math.max(0,Math.min(trace.duration_ms,Math.round(value)));
+ cursor=clampTime(trace,value);
  $('seek').value=cursor;$('time').textContent=cursor+' / '+trace.duration_ms+' ms';
  for(const e of trace.events){
-  const active=cursor>=e.start_ms&&cursor<e.end_ms,a=seats.get(e.source),b=seats.get(e.target),p=Math.max(0,Math.min(1,(cursor-e.start_ms)/(e.end_ms-e.start_ms)));
+  const {active,done,progress:p}=eventState(e,cursor),a=seats.get(e.source),b=seats.get(e.target);
   const dot=packetMap.get(e.id);dot.setAttribute('cx',a.x+(b.x-a.x)*p);dot.setAttribute('cy',a.y+(b.y-a.y)*p);dot.setAttribute('visibility',active?'visible':'hidden');
-  rows.get(e.id).className='event'+(active?' active':cursor>=e.end_ms?' done':'');
+  rows.get(e.id).className='event'+(e.status==='error'?' failed':'')+(active?' active':done?' done':'');
  }
- $('result').textContent=cursor>=trace.duration_ms?JSON.stringify(trace.result,null,2):'In attesa…';
+ const current=frame(trace,cursor);
+ $('progress-label').textContent=current.completed.length+' / '+trace.events.length;
+ $('error-count').textContent=current.completed.filter(e=>e.status==='error').length;
+ $('result').textContent=current.complete?JSON.stringify(trace.result,null,2):'In attesa…';
 }
 function play(){
  if(!trace)return;
@@ -52,7 +56,7 @@ function play(){
  animation=animate(clock,{time:trace.duration_ms,duration:(trace.duration_ms-cursor)/Number($('speed').value),ease:'linear',onUpdate:()=>render(clock.time),onComplete:()=>{animation=null;render(trace.duration_ms);$('play').textContent=reduced?'Passo successivo':'Riproduci'}});
  $('play').textContent='Pausa';
 }
-function advance(){stop();const times=[...new Set(trace.events.flatMap(e=>[e.start_ms,e.end_ms]))].sort((a,b)=>a-b);render(times.find(t=>t>cursor)??trace.duration_ms)}
+function advance(){stop();render(nextStep(trace,cursor))}
 $('play').addEventListener('click',play);$('step').addEventListener('click',()=>trace&&advance());$('reset').addEventListener('click',()=>{if(trace){stop();render(0)}});$('seek').addEventListener('input',e=>{if(trace){stop();render(Number(e.target.value))}});$('speed').addEventListener('change',()=>{if(animation){stop();play()}});
 if(reduced){$('play').textContent='Passo successivo';$('status').textContent='Movimento ridotto attivo: la riproduzione avanza per passi.'}
 try{
