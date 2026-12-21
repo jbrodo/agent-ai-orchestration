@@ -2,7 +2,7 @@
 
 ## Due esperimenti, due livelli
 1. **Verificato:** lab.a2a_local usa TCP HTTP su 127.0.0.1 e porta effimera. Client Supervisor e server Inventory Agent sono ruoli distinti, nello stesso processo ma su thread HTTP separati. Il server espone discovery Agent Card, message/send e tasks/get secondo un sottoinsieme didattico ispirato ad A2A v0.3.0 JSON-RPC. Non usa l'SDK A2A; non è un'implementazione completa, un test di conformità o un esempio di v1.x. Task sincrono completato, memorizzato in RAM; niente streaming, push, cancellazione, auth, TLS o accesso da rete esterna. Non usare il server in produzione.
-2. **Opzionale, non collaudato nell'ambiente:** lab.otel_sdk usa l'SDK OpenTelemetry con due TracerProvider, W3C TraceContextTextMapPropagator e InMemorySpanExporter. Il carrier è in memoria; nessun server, endpoint o exporter remoto.
+2. **Opzionale, verificato con SDK 1.46.2 in V2.5:** lab.otel_sdk usa l'SDK OpenTelemetry con due TracerProvider, W3C TraceContextTextMapPropagator e InMemorySpanExporter. Il carrier è in memoria; il campionamento è esplicitamente ALWAYS_ON solo per il caso didattico, così il test della correlazione non dipende dal campionamento ambientale. Nessun server, endpoint o exporter remoto.
 
 ## Come eseguire
 ```bash

@@ -1,23 +1,33 @@
-"""LangChain: a scripted fake chat model drives create_agent and its tool loop."""
+"""LangChain: a local scripted chat model drives create_agent and its tool loop."""
 def run(product_id, lookup):
     from langchain.agents import create_agent
-    from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
-    from langchain_core.messages import AIMessage
-    from ..stock import lookup_stock
+    from langchain_core.language_models.chat_models import BaseChatModel
+    from langchain_core.messages import AIMessage, ToolMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
 
-    class ToolCallingFake(FakeMessagesListChatModel):
+    class StockModel(BaseChatModel):
+        @property
+        def _llm_type(self):
+            return "local-scripted-stock"
+
         def bind_tools(self, tools, **kwargs):
-            # Scripted test model: the tool-call schema is known in advance.
             return self
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            for message in reversed(messages):
+                if isinstance(message, ToolMessage) and message.tool_call_id == "stock-1":
+                    reply = AIMessage(content=str(int(message.content)))
+                    break
+            else:
+                reply = AIMessage(content="", tool_calls=[
+                    {"id":"stock-1","name":"get_stock","args":{"product_id":product_id}}
+                ])
+            return ChatResult(generations=[ChatGeneration(message=reply)])
 
     def get_stock(product_id: str) -> int:
         """Return synthetic inventory."""
         return lookup(product_id)
 
-    model=ToolCallingFake(responses=[
-        AIMessage(content="",tool_calls=[{"id":"stock-1","name":"get_stock","args":{"product_id":product_id}}]),
-        AIMessage(content=str(lookup_stock(product_id).stock)),
-    ])
-    agent=create_agent(model=model,tools=[get_stock])
-    result=agent.invoke({"messages":[{"role":"user","content":f"Stock for {product_id}"}]})
+    agent = create_agent(model=StockModel(), tools=[get_stock])
+    result = agent.invoke({"messages":[{"role":"user","content":f"Stock for {product_id}"}]})
     return int(result["messages"][-1].content)

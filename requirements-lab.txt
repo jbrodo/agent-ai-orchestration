@@ -1,7 +1,7 @@
-# Optional educational integrations; base viewer/tests need no third-party SDK.
-# Compatibility ranges, not yet a tested lockfile for the agent frameworks.
-pydantic-ai-slim>=1,<3
-strands-agents>=1,<2
-langchain>=1,<2
-langgraph>=1,<2
+# Optional local educational integrations; Python 3.12 tested.
+# Direct SDK versions verified together; not a full transitive lockfile.
+pydantic-ai-slim==2.83.0
+strands-agents==1.70.0
+langchain==1.7.1
+langgraph==1.3.5
 mcp==1.29.0

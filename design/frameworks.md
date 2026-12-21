@@ -5,16 +5,16 @@ Input: product_id (ABC o XYZ), risultato sintetico rispettivamente 42 o 7. Le ch
 
 | Implementazione | Meccanismo | Stato |
 |---|---|---|
-| Pydantic AI | FunctionModel + Agent.tool_plain | adapter predisposto, test SDK non eseguito |
-| Strands | custom Model streaming + tool | adapter predisposto, test SDK non eseguito |
-| LangChain | FakeMessagesListChatModel + create_agent | adapter predisposto, test SDK non eseguito |
-| LangGraph | StateGraph con nodo deterministico | adapter predisposto, test SDK non eseguito |
+| Pydantic AI | FunctionModel + Agent.tool_plain | verificato su ABC e XYZ (Python 3.12) |
+| Strands | custom Model streaming + tool | verificato su ABC e XYZ (Python 3.12) |
+| LangChain | BaseChatModel locale + create_agent | verificato su ABC e XYZ (Python 3.12) |
+| LangGraph | StateGraph con nodo deterministico | verificato su ABC e XYZ (Python 3.12) |
 | MCP | FastMCP + ClientSession stdio | verificato con SDK 1.29.0 |
 
 I primi tre agent loop usano risposte mock, non ragionamento AI reale. LangGraph dimostra un nodo applicativo esplicito, non tool calling deciso da un modello. MCP è invece un protocollo reale e il relativo esempio interroga un processo locale. Le trace sintetiche del portale rimangono separate dalle trace normalizzate dei runtime.
 
 ## Esecuzione
-Usare un ambiente virtuale isolato Python 3.10+; per SDK futuri verificare i requisiti Python. L'installazione richiede PyPI, il laboratorio non richiede API key. Il file requirements-lab.txt contiene intervalli proposti, non un lockfile validato. Prima di distribuire dipendenze di terzi verificare versione, licenza, avvisi e dipendenze transitive; non vengono vendorizzati questi SDK nel portale.
+Usare un ambiente virtuale isolato Python 3.12; per altri Python verificare i requisiti SDK. L'installazione richiede PyPI, il laboratorio non richiede API key. Il file requirements-lab.txt contiene versioni dirette verificate, non un lockfile transitivo. Prima di distribuire dipendenze di terzi verificare versione, licenza, avvisi e dipendenze transitive; non vengono vendorizzati questi SDK nel portale.
 
 ```bash
 python -m pip install -r requirements-lab.txt
@@ -40,3 +40,7 @@ La CLI disattiva tracing OpenTelemetry e LangSmith tramite variabili d'ambiente 
 - https://docs.langchain.com/oss/python/langchain/overview
 - https://docs.langchain.com/oss/python/langgraph/overview
 - https://github.com/modelcontextprotocol/python-sdk
+
+## Framework Arena V2.5
+
+`python -m lab.arena --output docs/data/framework-arena.json` esegue otto run (quattro runtime × due prodotti) ed esporta una fixture con versione SDK, fonte originale e trace normalizzata. Non scrive fixture parziali. Il guard blocca socket e DNS Python, non costituisce una sandbox generale. Pydantic AI, Strands e LangChain leggono il valore del tool dalla cronologia; LangGraph aggiorna lo stato senza LLM. Confronti di timing, token, consumo e qualità non sono deducibili. Le versioni dirette testate: Pydantic AI 2.83.0 (MIT), Strands Agents 1.70.0 (Apache-2.0), LangChain 1.7.1 (MIT), LangGraph 1.3.5 (MIT), come dichiarato nei metadati dei pacchetti installati. Il sito non distribuisce i package Python.

@@ -11,6 +11,7 @@ def run():
     from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
     from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.sampling import ALWAYS_ON
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
@@ -18,7 +19,7 @@ def run():
     exporters=[]
     for name in ("supervisor","inventory-agent"):
         # Explicit resource: avoid automatic detection of host/process metadata.
-        provider=TracerProvider(resource=Resource({"service.name":name}), shutdown_on_exit=False)
+        provider=TracerProvider(resource=Resource({"service.name":name}), sampler=ALWAYS_ON, shutdown_on_exit=False)
         exporter=InMemorySpanExporter()
         provider.add_span_processor(SimpleSpanProcessor(exporter))
         providers.append(provider)

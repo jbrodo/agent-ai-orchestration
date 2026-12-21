@@ -48,7 +48,7 @@ python -m pip install -r requirements-lab.txt
 python -m lab.compare --framework all
 ```
 
-Importa il JSON prodotto dalla pagina principale. Nessun upload, nessun accesso a servizi LLM a pagamento. L'adapter deve invocare realmente una volta il tool e restituire l'output corretto; gli SDK mancanti o falliti non generano risultati fittizi. Le dipendenze dei quattro framework devono ancora essere collaudate insieme (download bloccato nell'ambiente di sviluppo). Per i dettagli: [laboratorio comparativo](design/frameworks.md).
+Importa il JSON prodotto dalla pagina principale. Nessun upload, nessun accesso a servizi LLM a pagamento. L'adapter deve invocare realmente una volta il tool e restituire l'output corretto; gli SDK mancanti o falliti non generano risultati fittizi. I quattro SDK sono stati collaudati insieme su Python 3.12 con le versioni dirette fissate in requirements-lab.txt (non un lockfile transitivo). Per i dettagli: [laboratorio comparativo](design/frameworks.md).
 
 ## A2A e osservabilità locale
 Il laboratorio A2A non richiede SDK aggiuntivi: usa HTTP loopback e dati sintetici. Esegue discovery, message/send e tasks/get (sottoinsieme didattico v0.3, non implementazione completa).
@@ -59,7 +59,7 @@ python -m lab.a2a_local
 # build/a2a-otlp.json (export OTLP JSON locale, sottoinsieme)
 ```
 
-Il viewer include una trace acquisita localmente, con replay virtuale e durate misurate separate. Il recorder didattico propaga traceparent; l'SDK OpenTelemetry opzionale non è ancora collaudato in questo ambiente.
+Il viewer include una trace acquisita localmente, con replay virtuale e durate misurate separate. Il recorder didattico propaga traceparent; l'esempio SDK OpenTelemetry in memoria è stato collaudato con la versione 1.46.2 in V2.5; non è un Collector o un exporter remoto.
 
 ```bash
 python -m pip install -r requirements-observability.txt
@@ -116,3 +116,9 @@ Build: `cd frontend && npm ci && npm run build:observability`. Sorgenti e attrib
 [Laboratorio di fault injection](docs/resilience.html): sei richieste sequenziali con arrivi virtuali ogni 1.500 ms. Configura outage, latenza, timeout, retry, backoff fisso/esponenziale, soglia e cooldown del circuit breaker, fallback. Confronta solo timeout, retry e policy personalizzata sullo stesso carico, distinguendo risposte fresche, degradate ed errori. Le durate includono anche la coda e sono esclusivamente simulate. Il modello non esegue richieste HTTP o LLM.
 
 Replay Anime.js locale, transizioni Closed/Open/Half-open, timeline, log ed export JSON v1 importabile nel playground. Il modello JS puro `docs/resilience-model.mjs` è testabile con Node; il caso Python deterministico originale è in `lab/patterns.py`. Nessuna nuova dipendenza, account, cookie o persistenza.
+
+### V2.5 · Framework Arena
+
+[Confronto sincronizzato](docs/frameworks.html) con otto esecuzioni SDK locali verificate: Pydantic AI 2.83.0, Strands Agents 1.70.0, LangChain 1.7.1, LangGraph 1.3.5, per ABC e XYZ. I primi tre usano modelli deterministici che leggono il risultato del tool; LangGraph usa un nodo esplicito senza modello. Il replay Anime.js mostra trace normalizzate del callback, non tutti gli eventi interni, con tempi virtuali.
+
+Rigenera la fixture pubblica dopo aver installato requirements-lab.txt in un ambiente Python 3.12: `python -m lab.arena --output docs/data/framework-arena.json`. Il generatore rifiuta i tentativi di connessione Internet/DNS a livello socket Python e scrive soltanto se tutti gli otto run passano. Non è una sandbox di sicurezza completa. La fonte Python viene inclusa verbatim nella fixture. Nessun SDK è vendorizzato nel sito; nessun servizio LLM o tracing remoto attivato.

@@ -33,3 +33,7 @@ Viaggio guidato a scorrimento naturale: Tool Calling, Agents as Tools, Handoff, 
 ## Incremento V2.4
 
 Resilience Lab: modello deterministico separato dalla vista. Arrivi fissi, servizio sequenziale, fault in base all’istante di avvio della chiamata, timeout inclusivo sulla latenza, circuit breaker a errori consecutivi con una singola prova dopo cooldown, cache sempre disponibile e dichiarata non fresca. Il backoff non viene eseguito se il circuito è già aperto; ogni retry successivo passa dal gate. Non è un benchmark, né un’implementazione concorrente production-ready; nessun jitter o side effect reale. Il replay Anime.js usa gli eventi del modello e l’export v1 non dichiara telemetria misurata. La comparazione usa la medesima sequenza di arrivi, ma le diverse policy possono modificare la coda e gli istanti di chiamata.
+
+## Incremento V2.5
+
+Framework Arena sostituisce la pagina comparativa statica con quattro replay normalizzati sincronizzati, prodotto selezionabile, ispezione payload e codice originale, export delle quattro trace del prodotto. Fixture generata da otto esecuzioni SDK locali verificate; versione e origine sono esplicite. Unico clock Anime.js, nessun framework Python nel browser; il replay non è esecuzione del codice né confronto di performance.

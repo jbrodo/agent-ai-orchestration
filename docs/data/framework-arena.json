@@ -1,0 +1,810 @@
+{
+  "schema_version": 1,
+  "kind": "framework-arena",
+  "capture": "executed local scripted SDKs",
+  "timing": "virtual",
+  "products": [
+    {
+      "id": "ABC",
+      "stock": 42
+    },
+    {
+      "id": "XYZ",
+      "stock": 7
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "pydantic-ai",
+      "name": "Pydantic AI",
+      "distribution": "pydantic-ai-slim",
+      "version": "2.83.0",
+      "source_path": "lab/adapters/pydantic_adapter.py",
+      "source": "\"\"\"Pydantic AI: FunctionModel drives a real agent/tool loop without an LLM.\"\"\"\ndef run(product_id, lookup):\n    from pydantic_ai import Agent\n    from pydantic_ai.models.function import FunctionModel\n    from pydantic_ai.messages import ModelResponse, ToolCallPart, ToolReturnPart, TextPart\n\n    def model(messages, _info):\n        for message in reversed(messages):\n            for part in message.parts:\n                if isinstance(part, ToolReturnPart) and part.tool_name == \"get_stock\":\n                    return ModelResponse(parts=[TextPart(str(part.content))])\n        return ModelResponse(parts=[ToolCallPart(\"get_stock\", {\"product_id\": product_id}, tool_call_id=\"stock-1\")])\n\n    agent = Agent(FunctionModel(model), instructions=\"Look up synthetic stock.\")\n    @agent.tool_plain\n    def get_stock(product_id: str) -> int:\n        \"\"\"Return synthetic inventory.\"\"\"\n        return lookup(product_id)\n\n    return int(agent.run_sync(f\"Stock for {product_id}\").output)\n",
+      "traces": {
+        "ABC": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "pydantic-ai-stock",
+          "title": "Tool Calling · Pydantic AI",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "Pydantic AI",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "ABC",
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "ABC",
+            "stock": 42
+          },
+          "provenance": {
+            "framework": "Pydantic AI",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "2.83.0"
+          }
+        },
+        "XYZ": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "pydantic-ai-stock",
+          "title": "Tool Calling · Pydantic AI",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "Pydantic AI",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "XYZ",
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "XYZ",
+            "stock": 7
+          },
+          "provenance": {
+            "framework": "Pydantic AI",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "2.83.0"
+          }
+        }
+      }
+    },
+    {
+      "id": "strands",
+      "name": "Strands Agents",
+      "distribution": "strands-agents",
+      "version": "1.70.0",
+      "source_path": "lab/adapters/strands_adapter.py",
+      "source": "\"\"\"Strands: model provider yields a scripted tool-use turn and final turn.\"\"\"\nimport json\n\ndef run(product_id, lookup):\n    from strands import Agent, tool\n    from strands.models import Model\n\n    @tool\n    def get_stock(product_id: str) -> int:\n        \"\"\"Return synthetic inventory.\"\"\"\n        return lookup(product_id)\n\n    class ScriptedStockModel(Model):\n        def __init__(self):\n            self.config={\"model_id\":\"local-scripted-stock\"}\n            self.turn=0\n\n        def update_config(self, **kwargs):\n            self.config.update(kwargs)\n\n        def get_config(self):\n            return self.config.copy()\n\n        async def structured_output(self, *args, **kwargs):\n            raise NotImplementedError(\"This lesson demonstrates tool use, not structured output.\")\n            yield  # keep asynchronous generator contract\n\n        async def stream(self, messages, tool_specs=None, system_prompt=None, **kwargs):\n            self.turn+=1\n            yield {\"messageStart\":{\"role\":\"assistant\"}}\n            if self.turn==1:\n                yield {\"contentBlockStart\":{\"start\":{\"toolUse\":{\"toolUseId\":\"stock-1\",\"name\":\"get_stock\"}}}}\n                yield {\"contentBlockDelta\":{\"delta\":{\"toolUse\":{\"input\":json.dumps({\"product_id\":product_id})}}}}\n                reason=\"tool_use\"\n            elif self.turn==2:\n                results=[block[\"toolResult\"] for message in messages\n                         for block in message[\"content\"] if \"toolResult\" in block\n                         and block[\"toolResult\"][\"toolUseId\"]==\"stock-1\"]\n                if len(results)!=1 or results[0][\"status\"]!=\"success\":\n                    raise RuntimeError(\"Missing or failed tool result\")\n                content=results[0][\"content\"][0]\n                value=content[\"text\"] if \"text\" in content else content[\"json\"]\n                yield {\"contentBlockDelta\":{\"delta\":{\"text\":str(int(value))}}}\n                reason=\"end_turn\"\n            else:\n                raise RuntimeError(\"Unexpected tool-loop turn\")\n            yield {\"contentBlockStop\":{}}\n            yield {\"messageStop\":{\"stopReason\":reason}}\n            yield {\"metadata\":{\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"totalTokens\":0},\"metrics\":{\"latencyMs\":0}}}\n\n    agent=Agent(model=ScriptedStockModel(),tools=[get_stock],callback_handler=None)\n    return int(str(agent(f\"Stock for {product_id}\")).strip())\n",
+      "traces": {
+        "ABC": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "strands-stock",
+          "title": "Tool Calling · Strands Agents",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "Strands Agents",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "ABC",
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "ABC",
+            "stock": 42
+          },
+          "provenance": {
+            "framework": "Strands Agents",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.70.0"
+          }
+        },
+        "XYZ": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "strands-stock",
+          "title": "Tool Calling · Strands Agents",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "Strands Agents",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "XYZ",
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "XYZ",
+            "stock": 7
+          },
+          "provenance": {
+            "framework": "Strands Agents",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.70.0"
+          }
+        }
+      }
+    },
+    {
+      "id": "langchain",
+      "name": "LangChain",
+      "distribution": "langchain",
+      "version": "1.7.1",
+      "source_path": "lab/adapters/langchain_adapter.py",
+      "source": "\"\"\"LangChain: a local scripted chat model drives create_agent and its tool loop.\"\"\"\ndef run(product_id, lookup):\n    from langchain.agents import create_agent\n    from langchain_core.language_models.chat_models import BaseChatModel\n    from langchain_core.messages import AIMessage, ToolMessage\n    from langchain_core.outputs import ChatGeneration, ChatResult\n\n    class StockModel(BaseChatModel):\n        @property\n        def _llm_type(self):\n            return \"local-scripted-stock\"\n\n        def bind_tools(self, tools, **kwargs):\n            return self\n\n        def _generate(self, messages, stop=None, run_manager=None, **kwargs):\n            for message in reversed(messages):\n                if isinstance(message, ToolMessage) and message.tool_call_id == \"stock-1\":\n                    reply = AIMessage(content=str(int(message.content)))\n                    break\n            else:\n                reply = AIMessage(content=\"\", tool_calls=[\n                    {\"id\":\"stock-1\",\"name\":\"get_stock\",\"args\":{\"product_id\":product_id}}\n                ])\n            return ChatResult(generations=[ChatGeneration(message=reply)])\n\n    def get_stock(product_id: str) -> int:\n        \"\"\"Return synthetic inventory.\"\"\"\n        return lookup(product_id)\n\n    agent = create_agent(model=StockModel(), tools=[get_stock])\n    result = agent.invoke({\"messages\":[{\"role\":\"user\",\"content\":f\"Stock for {product_id}\"}]})\n    return int(result[\"messages\"][-1].content)\n",
+      "traces": {
+        "ABC": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "langchain-stock",
+          "title": "Tool Calling · LangChain",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "LangChain",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "ABC",
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "ABC",
+            "stock": 42
+          },
+          "provenance": {
+            "framework": "LangChain",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.7.1"
+          }
+        },
+        "XYZ": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "langchain-stock",
+          "title": "Tool Calling · LangChain",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "LangChain",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "XYZ",
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "XYZ",
+            "stock": 7
+          },
+          "provenance": {
+            "framework": "LangChain",
+            "model": "scripted / local",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.7.1"
+          }
+        }
+      }
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "distribution": "langgraph",
+      "version": "1.3.5",
+      "source_path": "lab/adapters/langgraph_adapter.py",
+      "source": "\"\"\"LangGraph: a deterministic StateGraph with no model or network.\"\"\"\nfrom typing import TypedDict\n\nclass StockState(TypedDict, total=False):\n    product_id: str\n    stock: int\n\ndef run(product_id, lookup):\n    from langgraph.graph import StateGraph, START, END\n\n    def get_stock(state: StockState) -> StockState:\n        return {\"stock\":lookup(state[\"product_id\"])}\n\n    builder=StateGraph(StockState)\n    builder.add_node(\"stock\",get_stock)\n    builder.add_edge(START,\"stock\")\n    builder.add_edge(\"stock\",END)\n    return builder.compile().invoke({\"product_id\":product_id})[\"stock\"]\n",
+      "traces": {
+        "ABC": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "langgraph-stock",
+          "title": "Tool Calling · LangGraph",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "LangGraph",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "ABC"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "ABC",
+                "stock": 42
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "ABC",
+            "stock": 42
+          },
+          "provenance": {
+            "framework": "LangGraph",
+            "model": "none",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.3.5"
+          }
+        },
+        "XYZ": {
+          "schema_version": 1,
+          "mode": "framework-mock",
+          "id": "langgraph-stock",
+          "title": "Tool Calling · LangGraph",
+          "description": "Stesso contratto inventario, eseguito con il runtime selezionato.",
+          "takeaway": "Il risultato è verificato insieme all'effettiva invocazione del callback. Nessun LLM esterno.",
+          "nodes": [
+            {
+              "id": "user",
+              "label": "Utente",
+              "role": "human",
+              "x": 100,
+              "y": 170
+            },
+            {
+              "id": "agent",
+              "label": "LangGraph",
+              "role": "agent",
+              "x": 350,
+              "y": 170
+            },
+            {
+              "id": "tool",
+              "label": "Stock Tool",
+              "role": "tool",
+              "x": 600,
+              "y": 170
+            }
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "source": "user",
+              "target": "agent",
+              "kind": "request",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 0,
+              "end_ms": 600
+            },
+            {
+              "id": "e2",
+              "source": "agent",
+              "target": "tool",
+              "kind": "tool.call",
+              "payload": {
+                "product_id": "XYZ"
+              },
+              "status": "ok",
+              "start_ms": 600,
+              "end_ms": 1200
+            },
+            {
+              "id": "e3",
+              "source": "tool",
+              "target": "agent",
+              "kind": "tool.result",
+              "payload": {
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1200,
+              "end_ms": 1800
+            },
+            {
+              "id": "e4",
+              "source": "agent",
+              "target": "user",
+              "kind": "response",
+              "payload": {
+                "product_id": "XYZ",
+                "stock": 7
+              },
+              "status": "ok",
+              "start_ms": 1800,
+              "end_ms": 2400
+            }
+          ],
+          "duration_ms": 2400,
+          "result": {
+            "product_id": "XYZ",
+            "stock": 7
+          },
+          "provenance": {
+            "framework": "LangGraph",
+            "model": "none",
+            "timing": "virtual",
+            "capture": "tool callback",
+            "version": "1.3.5"
+          }
+        }
+      }
+    }
+  ]
+}

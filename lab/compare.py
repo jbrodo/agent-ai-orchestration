@@ -8,6 +8,7 @@ import importlib
 import importlib.metadata
 import json
 import os
+from unittest.mock import patch
 from pathlib import Path
 from .patterns import Trace, node
 from .stock import lookup_stock
@@ -20,12 +21,18 @@ ADAPTERS={
 }
 
 def run_adapter(name, product_id="ABC", *, executor=None):
+    # Scoped configuration so this demo cannot disable telemetry for a
+    # subsequent independent SDK demonstration in the same process.
+    flags={"OTEL_SDK_DISABLED":"true","LANGSMITH_TRACING":"false",
+           "LANGCHAIN_TRACING_V2":"false","LANGCHAIN_TRACING":"false",
+           "PYDANTIC_AI_NO_VERSION_CHECK":"1","PYDANTIC_AI_NO_BANNER":"1",
+           "AWS_EC2_METADATA_DISABLED":"true"}
+    with patch.dict(os.environ,flags):
+        return _run_adapter(name,product_id,executor=executor)
+
+def _run_adapter(name, product_id, *, executor=None):
     sdk,distribution,label,module=ADAPTERS[name]
     expected=lookup_stock(product_id).stock
-    # Disable hosted tracing before importing SDKs. CLI runs in a dedicated process.
-    for key,value in {"OTEL_SDK_DISABLED":"true","LANGSMITH_TRACING":"false",
-                      "LANGCHAIN_TRACING_V2":"false","LANGCHAIN_TRACING":"false"}.items():
-        os.environ[key]=value
     provenance={"framework":label,"model":"scripted / local" if name!="langgraph" else "none",
                 "timing":"virtual","capture":"tool callback"}
     if executor is None:

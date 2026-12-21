@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+import os
 from lab.compare import ADAPTERS, run_adapter
 from lab.stock import lookup_stock
 
@@ -12,6 +13,11 @@ class FrameworkTests(unittest.TestCase):
             run_adapter("pydantic-ai","ABC",executor=lambda product,tool:42)
         with self.assertRaises(RuntimeError):
             run_adapter("pydantic-ai","ABC",executor=lambda product,tool:tool(product)+1)
+
+    def test_adapter_restores_environment(self):
+        before=os.environ.get("OTEL_SDK_DISABLED")
+        run_adapter("langgraph","ABC",executor=lambda product,tool:tool(product))
+        self.assertEqual(os.environ.get("OTEL_SDK_DISABLED"),before)
 
     def test_stock(self):
         self.assertEqual(lookup_stock("XYZ").stock,7)
