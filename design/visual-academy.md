@@ -21,3 +21,7 @@ Non incorporare CDN, immagini, font remoti o servizi di telemetria di terzi. Imp
 ## Incremento V2.1
 
 Isola React/Motion per il Message Inspector: il runtime React gestisce soltanto selezione, payload e transizioni UI; Anime.js possiede ancora il clock. Lo snapshot viene aggiornato ai confini degli eventi, non a ogni frame. Guida e quiz per ciascuna trace inclusa, senza persistenza delle risposte. Pagine Framework e Osservabilità allineate al tema. Bundle e licenze locali, build riproducibile con npm ci e npm run build nella directory frontend. Le librerie UI esterne candidate non sono ancora integrate.
+
+## Incremento V2.2
+
+Trace Explorer come seconda isola React. BarSparkline di Bklit UI dal registry MIT, modifiche e attribuzioni conservate; waterfall originale accessibile tramite pulsanti di span. I filtri agiscono sulla vista, non sulla trace né sul clock Anime.js. Le barre rappresentano le durate degli span registrati (non serie temporali di campionamento, non benchmark). Il confronto con il replay virtuale è didattico, non una misura dell'accelerazione. Importazione JSON v1 solo in memoria; nessun invio al collector o a servizi esterni. OTLP grezzo, dashboard di backend e altre librerie UI restano fuori da questo incremento.

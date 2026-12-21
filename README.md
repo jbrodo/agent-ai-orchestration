@@ -100,3 +100,9 @@ Test del modello didattico: `node --test tests/*.test.mjs`.
 Il Message Inspector è un'isola React + Motion, sincronizzata con i confini degli eventi dell'orologio Anime.js. I dieci pattern inclusi hanno guide specifiche e una domanda interattiva; le tracce importate conservano una guida generica. Il bundle è incluso in docs/vendor per GitHub Pages senza build remota.
 
 Per rigenerarlo: `cd frontend && npm ci && npm run build`. Versioni bloccate nel lockfile; licenze runtime in docs/vendor/LICENSE-inspector.txt. Nessuna chiamata a API remote. Kokonut UI, Bklit UI e Lenis sono candidati per incrementi successivi, non dipendenze installate.
+
+### V2.2 · Trace Explorer
+
+La [dashboard di osservabilità](docs/observability.html) usa la trace A2A acquisita localmente, con waterfall selezionabile, filtri per servizio/stato/testo, relazioni parent-child e sparkline delle durate per servizio (Bklit UI MIT, adattamento dal registry ufficiale). La scala misurata è distinta dalla timeline virtuale di replay. Si possono importare trace del contratto v1 in memoria (non OTLP grezzo); le trace senza span non producono metriche inventate. Le trace importate non sono verificate dal sito.
+
+Build: `cd frontend && npm ci && npm run build:observability`. Sorgenti e attribuzioni in `frontend/src/bklit`, licenze runtime in `docs/vendor/LICENSE-observability.txt`. Nessun backend di telemetria o analytics attivato. 
