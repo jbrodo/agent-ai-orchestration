@@ -106,3 +106,7 @@ Per rigenerarlo: `cd frontend && npm ci && npm run build`. Versioni bloccate nel
 La [dashboard di osservabilità](docs/observability.html) usa la trace A2A acquisita localmente, con waterfall selezionabile, filtri per servizio/stato/testo, relazioni parent-child e sparkline delle durate per servizio (Bklit UI MIT, adattamento dal registry ufficiale). La scala misurata è distinta dalla timeline virtuale di replay. Si possono importare trace del contratto v1 in memoria (non OTLP grezzo); le trace senza span non producono metriche inventate. Le trace importate non sono verificate dal sito.
 
 Build: `cd frontend && npm ci && npm run build:observability`. Sorgenti e attribuzioni in `frontend/src/bklit`, licenze runtime in `docs/vendor/LICENSE-observability.txt`. Nessun backend di telemetria o analytics attivato. 
+
+### V2.3 · Viaggio guidato
+
+[Sei capitoli interattivi](docs/story.html) dal tool calling ad A2A: ogni passo deriva dai confini temporali della trace v1, senza sceneggiature duplicate né benchmark. Indice dei capitoli adattato dalla funzione markTicks di Kokonut UI Scroll Index (MIT, licenza locale), con navigazione da tastiera; diagrammi e animazioni CSS originali senza nuovi package, rispettano prefers-reduced-motion. React Bits non è redistribuito a causa delle condizioni aggiuntive rispetto alla MIT. Nessun servizio remoto, nessun progresso persistito.

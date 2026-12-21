@@ -25,3 +25,7 @@ Isola React/Motion per il Message Inspector: il runtime React gestisce soltanto 
 ## Incremento V2.2
 
 Trace Explorer come seconda isola React. BarSparkline di Bklit UI dal registry MIT, modifiche e attribuzioni conservate; waterfall originale accessibile tramite pulsanti di span. I filtri agiscono sulla vista, non sulla trace né sul clock Anime.js. Le barre rappresentano le durate degli span registrati (non serie temporali di campionamento, non benchmark). Il confronto con il replay virtuale è didattico, non una misura dell'accelerazione. Importazione JSON v1 solo in memoria; nessun invio al collector o a servizi esterni. OTLP grezzo, dashboard di backend e altre librerie UI restano fuori da questo incremento.
+
+## Incremento V2.3
+
+Viaggio guidato a scorrimento naturale: Tool Calling, Agents as Tools, Handoff, Parallel, MCP locale, A2A locale. Le scene hanno controlli indipendenti e il medesimo modello di trace del playground; i confini sono calcolati dai tempi, inclusi avvii simultanei e risposte concorrenti. Nessuna seconda animazione temporizzata o scroll hijacking. L’indice riutilizza solo markTicks del componente MIT Scroll Index di Kokonut UI, senza React/Tailwind aggiuntivi; il resto è originale. React Bits (MIT + Commons Clause) resta riferimento estetico, non sorgente redistribuito.

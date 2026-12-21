@@ -32,7 +32,7 @@ class PrivacyTests(unittest.TestCase):
             # SVG namespace is a string identifier, not a network request.
             self.assertNotIn(marker,code.replace("http://www.w3.org/2000/svg",""))
         self.assertIn("connect-src 'self'",(ROOT/"index.html").read_text())
-        for name in ("style.css","academy.css","observability.css"):
+        for name in ("style.css","academy.css","observability.css","story.css"):
             css=(ROOT/name).read_text()
             self.assertNotIn("@import",css)
             self.assertNotIn("url(",css)
@@ -46,3 +46,10 @@ class PrivacyTests(unittest.TestCase):
             self.assertNotIn(marker,observability)
         self.assertTrue((ROOT/"vendor/observability.bundle.js").is_file())
         self.assertTrue((ROOT/"vendor/LICENSE-observability.txt").is_file())
+
+    def test_story_has_local_assets(self):
+        code=(ROOT/"story.mjs").read_text().replace("http://www.w3.org/2000/svg","")
+        for marker in ("document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
+            self.assertNotIn(marker,code)
+        self.assertIn("connect-src 'self'",(ROOT/"story.html").read_text())
+        self.assertTrue((ROOT/"vendor/LICENSE-kokonut.txt").is_file())
