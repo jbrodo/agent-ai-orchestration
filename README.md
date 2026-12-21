@@ -14,7 +14,7 @@ python -m unittest discover -s tests -v
 python -m http.server 8000 --directory docs
 ```
 
-Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 (CDN, connessione necessaria per la riproduzione animata; la navigazione manuale resta disponibile). Per pubblicarlo su GitHub Pages seleziona Settings → Pages → Deploy from a branch → main /docs.
+Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 incluso localmente, senza CDN, cookie, analytics o font remoti. Prima di pubblicarlo, completa [l'informativa privacy](docs/privacy.html) e approva [la licenza del progetto](docs/licenses.html). Per pubblicarlo su GitHub Pages seleziona Settings → Pages → Deploy from a branch → main /docs.
 
 ## Prima versione
 
