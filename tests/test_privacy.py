@@ -1,3 +1,4 @@
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -65,3 +66,35 @@ class PrivacyTests(unittest.TestCase):
         for marker in ("document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
             self.assertNotIn(marker,code)
         self.assertIn("connect-src 'self'",(ROOT/"frameworks.html").read_text())
+
+    def test_every_page_is_locked_to_own_origin(self):
+        for html in ROOT.glob("*.html"):
+            page=html.read_text(encoding="utf-8")
+            with self.subTest(page=html.name):
+                self.assertIn("default-src 'self'",page)
+                self.assertIn('name="referrer" content="no-referrer"',page)
+                self.assertIn('href="privacy.html"',page)
+                self.assertRegex(page,r'<body class="academy[ "]')
+
+    def test_no_browser_storage_in_site_code(self):
+        # The privacy page states that nothing is stored: update it before relaxing this.
+        markers=("document.cookie","cookieStore","localStorage","sessionStorage","indexedDB","sendBeacon","serviceWorker")
+        for code in [*ROOT.glob("*.js"),*ROOT.glob("*.mjs"),*(ROOT/"vendor").glob("*.js")]:
+            source=code.read_text(encoding="utf-8")
+            for marker in markers:
+                with self.subTest(file=code.name,marker=marker):
+                    self.assertNotIn(marker,source)
+
+    def test_styles_stay_local_and_scoped(self):
+        for sheet in ROOT.glob("*.css"):
+            css=re.sub(r"/\*.*?\*/","",sheet.read_text(encoding="utf-8"),flags=re.S)
+            with self.subTest(sheet=sheet.name):
+                for marker in ("@import","url(","@font-face"):
+                    self.assertNotIn(marker,css)
+                if sheet.name=="style.css":
+                    continue  # shared base: the only sheet allowed to style bare elements
+                css=re.sub(r"@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^}]*\})*\s*\}","",css)
+                css=re.sub(r"@media[^{]*\{","",css)
+                for group in re.findall(r"([^{}]+)\{",css):
+                    for selector in re.split(r",(?![^(]*\))",group):
+                        self.assertRegex(selector.strip(),r"^[.#]")

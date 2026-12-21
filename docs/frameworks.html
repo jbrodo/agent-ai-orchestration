@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Framework Arena — Agentic Patterns Lab</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="academy.css?v=2.1.1"><link rel="stylesheet" href="arena.css?v=2.5.0">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="academy.css?v=2.5.1"><link rel="stylesheet" href="arena.css?v=2.5.0">
 <script type="module" src="arena.mjs?v=2.5.0"></script>
 </head>
 <body class="academy arena-page">
@@ -29,5 +29,5 @@ python -m pip install -r requirements-lab.txt
 python -m lab.arena
 python -m unittest discover -s tests -p test_frameworks.py -v</pre><p>Il generatore salva <code>build/framework-arena.json</code> soltanto se tutti gli otto esperimenti passano. Per singole trace: <code>python -m lab.compare --framework all --product XYZ</code>.</p><a href="https://github.com/jbrodo/agent-ai-orchestration/tree/main/lab/adapters" rel="noreferrer">Sorgenti e adapter ↗</a></div><div><h2>Come leggere il confronto</h2><p><strong>Pydantic AI, Strands e LangChain:</strong> modelli di test deterministici guidano i rispettivi agent loop. Non sono LLM, e non valutiamo la qualità del ragionamento.</p><p><strong>LangGraph:</strong> StateGraph esegue un nodo stock esplicito, non una scelta del modello. L'astrazione LangChain create_agent utilizza LangGraph internamente.</p><p>Le trace mostrano richiesta, callback, risultato e risposta con la stessa scala didattica. Non misurano velocità, token o costi.</p><h3>Documentazione ufficiale</h3><ul><li><a href="https://pydantic.dev/docs/ai/guides/testing/" rel="noreferrer">Pydantic AI · testing</a></li><li><a href="https://strandsagents.com/docs/user-guide/sdk/model-providers/custom_model_provider/" rel="noreferrer">Strands · custom model</a></li><li><a href="https://docs.langchain.com/oss/python/langchain/overview" rel="noreferrer">LangChain · agent harness</a></li><li><a href="https://docs.langchain.com/oss/python/langgraph/overview" rel="noreferrer">LangGraph · StateGraph</a></li></ul></div></section>
 <section class="arena-next"><div><h2>Dal framework al protocollo</h2><p>MCP non è un framework agentico: il laboratorio locale usa una sessione SDK FastMCP/ClientSession su stdio.</p></div><a class="primary-link" href="./?pattern=mcp-local#lesson">Esplora MCP →</a></section>
-</main><footer><span>Agentic Patterns Lab · Progetto didattico non commerciale</span><nav aria-label="Informazioni legali"><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a></nav></footer>
+</main><footer><span>Agentic Patterns Lab · Progetto didattico non commerciale · Questo sito non usa cookie</span><nav aria-label="Informazioni legali"><a href="privacy.html">Privacy e cookie</a><a href="licenses.html">Licenze</a></nav></footer>
 </body></html>
