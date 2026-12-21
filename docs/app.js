@@ -1,9 +1,9 @@
 import { animate } from './vendor/anime.esm.min.js';
 import {clampTime,eventState,nextStep,frame,validateTrace,waterfallRows} from './replay.mjs';
 
-import {parallelBranches,branchFrame,inspectorSnapshot} from './lesson.mjs';
+import {parallelBranches,branchFrame,inspectorSnapshot} from './lesson.mjs?v=2.1.1';
 
-import {getGuide} from './lesson-guide.mjs';
+import {getGuide} from './lesson-guide.mjs?v=2.1.1';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
@@ -15,7 +15,7 @@ let inspector=()=>{};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let traces=[], imported=new Set(), trace, cursor=0, animation=null, packetMap=new Map(), seats=new Map(), rows=new Map();
 // The interactive inspector is optional; the base replay stays usable if its bundle fails.
-import('./vendor/inspector.bundle.js').then(({createInspector})=>{
+import('./vendor/inspector.bundle.js?v=2.1.1').then(({createInspector})=>{
  inspector=createInspector($('inspector-root'),time=>{stop();render(time)});
  inspectorKey='';if(trace)render(cursor);
 }).catch(()=>{$('inspector-root').textContent='Inspector non disponibile. Usa il registro comunicazioni per esaminare i payload.'});

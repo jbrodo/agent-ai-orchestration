@@ -24,7 +24,7 @@ class PrivacyTests(unittest.TestCase):
             for resource in parser.resources:
                 self.assertFalse(urlparse(resource).scheme,resource)
                 self.assertFalse(resource.startswith("//"),resource)
-                self.assertTrue((html.parent/resource).is_file(),resource)
+                self.assertTrue((html.parent/urlparse(resource).path).is_file(),resource)
 
     def test_viewer_does_not_declare_tracking(self):
         code=(ROOT/"app.js").read_text(encoding="utf-8")
