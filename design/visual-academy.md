@@ -1,0 +1,19 @@
+# Visual Academy V2
+
+Primo incremento: conservare il runner Python, le fixture, il replay e il deploy statico. Realizzare un design system originale a contrasto elevato, catalogo responsive e una lezione completa sul fan-out/fan-in. Il join dipende dagli eventi di risposta dei due rami; nessuna animazione inventa la durata delle operazioni.
+
+## Stack candidato
+
+- Anime.js (MIT): motore di replay già incluso.
+- Motion (MIT): eventuali transizioni UI in React; non duplicare il clock del replay.
+- Lenis (MIT): scrollytelling opzionale, non nel playground e disattivato con movimento ridotto.
+- Kokonut UI e Bklit UI: selezionare solo componenti MIT e verificare le dipendenze; Studio/Pro sono esclusi.
+- GSAP, React Bits e 21st.dev: riferimento estetico, non introdotti in questo incremento; verificare licenze e condizioni per la redistribuzione.
+- React/Vite/TypeScript: migrazione incrementale futura, output statico compatibile con Pages e base path del repository.
+
+Non incorporare CDN, immagini, font remoti o servizi di telemetria di terzi. Importazione JSON in memoria e navigazione senza account. Le metriche sintetiche sono identificate come tali; le durate misurate sono separate dal tempo virtuale. L'informativa e la licenza generale necessitano ancora di approvazione.
+
+## Verifica
+- `python -m unittest discover -s tests -v`
+- `node --test tests/*.test.mjs`
+- Test manuale: scegliere ognuno dei dieci pattern; play, pause, step, seek, reset, velocità e import. Sul parallelo verificare che lo stock termini prima della consegna e che il join non si sblocchi prima di entrambe le risposte. Verificare mobile e movimento ridotto, e l'apertura dei link alle pagine secondarie.

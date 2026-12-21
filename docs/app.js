@@ -1,9 +1,14 @@
 import { animate } from './vendor/anime.esm.min.js';
 import {clampTime,eventState,nextStep,frame,validateTrace,waterfallRows} from './replay.mjs';
 
+import {parallelBranches,branchFrame} from './lesson.mjs';
+
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
-const colors={human:'#b57929',agent:'#234e78',tool:'#0b8d7c'};
+const colors={human:'#38213c',agent:'#2b2349',tool:'#3e301a'};
+const accents={human:'#f9a8d4',agent:'#a78bfa',tool:'#fbbf24'};
+const marks={'tool-calling':'↔',parallel:'⑂',handoff:'⇄',sequential:'→',router:'⑃','agents-as-tools':'⊂','retry-fallback':'↻','mcp-simulation':'⇆'};
+let branchRows=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let traces=[], imported=new Set(), trace, cursor=0, animation=null, packetMap=new Map(), seats=new Map(), rows=new Map();
 const svg=(tag,attrs,text)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el};
@@ -12,21 +17,27 @@ function select(t){
  stop();trace=t;cursor=0;packetMap=new Map();seats=new Map();rows=new Map();
  $('mode').textContent=(imported.has(t.id)?'Importata · ':'')+({synthetic:'Simulazione', 'local-mcp':'MCP SDK locale', 'local-a2a':'A2A subset locale', 'framework-mock':'SDK con mock'}[t.mode]);
  $('title').textContent=t.title;$('description').textContent=t.description;$('takeaway').textContent=t.takeaway;
+ $('lesson-name').textContent=t.title;
+ $('lesson-guide').textContent=t.id==='parallel'?'Segui due attività indipendenti e osserva quando il supervisore può rispondere.':'Segui i messaggi e confronta chi mantiene il controllo e chi restituisce il risultato.';
+ $('lesson-steps').replaceChildren();
+ const guide=t.id==='parallel'?['Ricevi la richiesta','Distribuisci il lavoro ai due agenti','Segui i risultati indipendenti','Attendi la barriera di join']:['Identifica i ruoli','Riproduci o avanza per passi','Esamina il payload dei messaggi','Controlla il risultato finale'];
+ for(const text of guide){const li=document.createElement('li');li.textContent=text;$('lesson-steps').append(li)}
+ buildPilot(t);
  $('seek').max=t.duration_ms;$('graph').replaceChildren(svg('title',{id:'graph-title'},t.title));
  $('events').replaceChildren();
  for(const n of t.nodes)seats.set(n.id,n);
  const edges=new Set();
  for(const e of t.events){
   const a=seats.get(e.source),b=seats.get(e.target),key=[a.id,b.id].sort().join(':');
-  if(!edges.has(key)){edges.add(key);$('graph').append(svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#a1b6ae','stroke-width':2,'stroke-dasharray':'5 5'}))}
+  if(!edges.has(key)){edges.add(key);$('graph').append(svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#526781','stroke-width':2,'stroke-dasharray':'5 5'}))}
  }
  for(const n of t.nodes){
   const g=svg('g',{transform:'translate('+n.x+' '+n.y+')'});
-  g.append(svg('rect',{x:-72,y:-30,width:144,height:60,rx:11,fill:colors[n.role],stroke:'#fff','stroke-width':2}),svg('text',{'text-anchor':'middle',y:1,fill:'white','font-size':15,'font-weight':700},n.label),svg('text',{'text-anchor':'middle',y:18,fill:'white','font-size':10},n.role.toUpperCase()));
+  g.append(svg('rect',{x:-72,y:-30,width:144,height:60,rx:11,fill:colors[n.role],stroke:accents[n.role],'stroke-width':1.5}),svg('text',{'text-anchor':'middle',y:1,fill:'white','font-size':15,'font-weight':700},n.label),svg('text',{'text-anchor':'middle',y:18,fill:accents[n.role],'font-size':10},n.role.toUpperCase()));
   $('graph').append(g);
  }
  for(const e of t.events){
-  const circle=svg('circle',{r:8,fill:e.status==='error'?'#d43434':'#f2b642',stroke:e.status==='error'?'#7b1515':'#67461a','stroke-width':1.5,visibility:'hidden'});
+  const circle=svg('circle',{r:8,fill:e.status==='error'?'#fda4af':'#67e8f9',stroke:e.status==='error'?'#d43434':'#d7faff','stroke-width':2,visibility:'hidden'});
   $('graph').append(circle);packetMap.set(e.id,circle);
   const detail=document.createElement('details');detail.className='event';
   const summary=document.createElement('summary');const time=document.createElement('span');time.textContent=e.start_ms+'–'+e.end_ms+' ms';summary.append(time, e.source+' → '+e.target+' · '+e.kind);
@@ -44,11 +55,11 @@ function renderWaterfall(t){
  chart.setAttribute('viewBox','0 0 760 '+height);
  chart.append(svg('title',{},'Waterfall delle operazioni misurate'));
  for(let tick=0;tick<=4;tick++){
-  const x=300+tick*110;chart.append(svg('line',{x1:x,y1:22,x2:x,y2:height,stroke:'#c7d7d0','stroke-dasharray':'3 4'}),svg('text',{x,y:14,'text-anchor':'middle','font-size':11,fill:'#405451'},(t.telemetry.duration_ms*tick/4).toFixed(2)+' ms'));
+  const x=300+tick*110;chart.append(svg('line',{x1:x,y1:22,x2:x,y2:height,stroke:'#34445c','stroke-dasharray':'3 4'}),svg('text',{x,y:14,'text-anchor':'middle','font-size':11,fill:'#a9b5c9'},(t.telemetry.duration_ms*tick/4).toFixed(2)+' ms'));
  }
  rows.forEach((s,i)=>{
   const y=28+i*32;
-  chart.append(svg('text',{x:8+s.depth*12,y:y+11,'font-size':11,fill:'#14262e'},s.name.slice(0,34)),svg('text',{x:8+s.depth*12,y:y+24,'font-size':9,fill:'#526660'},s.service.slice(0,40)),svg('rect',{x:300+440*s.offset,y:y+3,width:Math.max(1,440*s.width),height:17,rx:3,fill:s.status==='error'?'#d43434':s.service==='supervisor'?'#234e78':'#0b8d7c'}));
+  chart.append(svg('text',{x:8+s.depth*12,y:y+11,'font-size':11,fill:'#eaf0fa'},s.name.slice(0,34)),svg('text',{x:8+s.depth*12,y:y+24,'font-size':9,fill:'#a9b5c9'},s.service.slice(0,40)),svg('rect',{x:300+440*s.offset,y:y+3,width:Math.max(1,440*s.width),height:17,rx:3,fill:s.status==='error'?'#fda4af':s.service==='supervisor'?'#a78bfa':'#6ee7b7'}));
   const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=s.service+' · '+s.name+' · '+s.duration.toFixed(3)+' ms';pre.textContent=JSON.stringify({trace_id:s.trace_id,span_id:s.id,parent_span_id:s.parent_id,start_ms:s.start_ms,end_ms:s.end_ms,status:s.status},null,2);detail.append(summary,pre);list.append(detail);
  });
  $('telemetry-duration').textContent=t.telemetry.duration_ms.toFixed(3)+' ms misurati';
@@ -63,8 +74,33 @@ function render(value){
  }
  const current=frame(trace,cursor);
  $('progress-label').textContent=current.completed.length+' / '+trace.events.length;
+ $('active-count').textContent=current.active.length;
+ $('graph-phase').textContent=current.complete?'Replay completato':current.active.length?current.active.map(e=>e.kind).join(' · '):'In attesa';
+ renderPilot(current);
  $('error-count').textContent=current.completed.filter(e=>e.status==='error').length;
  $('result').textContent=current.complete?JSON.stringify(trace.result,null,2):'In attesa…';
+}
+function buildPilot(t){
+ $('pilot').hidden=t.id!=='parallel'||imported.has(t.id);branchRows=[];$('branches').replaceChildren();
+ if($('pilot').hidden)return;
+ for(const branch of parallelBranches(t)){
+  const row=document.createElement('div');row.className='branch-row';
+  const label=document.createElement('span');label.textContent=branch.label;
+  const state=document.createElement('span');const bar=document.createElement('progress');bar.className='branch-bar';bar.max=branch.end-branch.start;bar.value=0;bar.setAttribute('aria-label',label.textContent+' avanzamento');
+  row.append(label,state,bar);$('branches').append(row);branchRows.push({branch,row,state,bar});
+ }
+}
+function renderPilot(current){
+ if($('pilot').hidden)return;
+ const {states,ready}=branchFrame(branchRows.map(b=>b.branch),current.time);
+ states.forEach((state,i)=>{
+  const b=branchRows[i],done=state.status==='complete';
+  b.bar.value=state.elapsed;
+  b.state.textContent=done?'Completato':state.status==='active'?'In corso':'In attesa';
+  b.row.classList.toggle('complete',done);
+ });
+ $('join-label').textContent=ready?'Join completato · risposta autorizzata':'Barriera in attesa dei risultati';
+ $('join-label').parentElement.classList.toggle('ready',ready);
 }
 function play(){
  if(!trace)return;
@@ -82,8 +118,13 @@ function addTrace(t){
  validateTrace(t);
  if(traces.some(x=>x.id===t.id))throw Error('ID trace già presente: '+t.id);
  traces.push(t);
- const b=document.createElement('button');b.type='button';b.textContent=t.title;b.dataset.id=t.id;
- b.addEventListener('click',()=>select(t));$('patterns').append(b);
+ const b=document.createElement('button');b.type='button';b.dataset.id=t.id;b.setAttribute('aria-pressed','false');
+ const icon=document.createElement('span');icon.className='pattern-icon';icon.setAttribute('aria-hidden','true');icon.textContent=marks[t.id]||(t.mode==='local-a2a'?'⇄':'⇆');
+ const title=document.createElement('span');title.className='pattern-title';title.textContent=t.title;
+ const kind=document.createElement('span');kind.className='pattern-type';kind.textContent=({synthetic:'Pattern · simulazione','local-mcp':'Protocollo · SDK','local-a2a':'Protocollo · HTTP','framework-mock':'Framework · mock'})[t.mode];
+ b.append(icon,title,kind);
+ b.addEventListener('click',()=>{select(t);$('lesson').scrollIntoView({behavior:reduced?'auto':'smooth'});});$('patterns').append(b);
+ $('catalog-count').textContent=traces.length+' lezioni disponibili';
 }
 $('trace-file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -100,7 +141,7 @@ $('trace-file').addEventListener('change',async e=>{
 try{
  const response=await fetch('./data/patterns.json');if(!response.ok)throw Error('HTTP '+response.status);
  for(const t of await response.json())addTrace(t);
- select(traces[0]);
+ select(traces.find(t=>t.id==='parallel')||traces[0]);
  try{
   const local=await fetch('./data/mcp-local.json');
   if(local.ok)addTrace(await local.json());

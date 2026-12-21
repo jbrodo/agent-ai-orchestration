@@ -88,3 +88,9 @@ Il replay usa funzioni pure testabili con Node senza dipendenze; la suite Python
 5. Confrontare Pydantic AI, Strands Agents, LangChain/LangGraph; studiare Raven e Paperclip come casi organizzativi e meta-agentici.
 
 Contributi: ogni pattern aggiunge spiegazione, esempio, trace sintetica o acquisita (chiaramente identificata), test e riferimenti. Nessun segreto o dato personale nelle tracce pubblicate.
+
+## Visual Academy V2 · primo incremento
+
+La homepage include un catalogo visuale, un playground a tema scuro e la lezione pilota Parallel Fan-out / Fan-in. Il progresso dei rami e il join derivano dalla stessa trace JSON riprodotta da Anime.js. Nessuna nuova dipendenza runtime: il design system originale usa HTML/CSS/JavaScript e font di sistema. Le pagine secondarie e la migrazione React restano incrementi successivi.
+
+Test del modello didattico: `node --test tests/*.test.mjs`.
