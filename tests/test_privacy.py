@@ -104,3 +104,9 @@ class PrivacyTests(unittest.TestCase):
                 for group in re.findall(r"([^{}]+)\{",css):
                     for selector in re.split(r",(?![^(]*\))",group):
                         self.assertRegex(selector.strip(),r"^[.#]")
+
+    def test_organization_has_no_network_or_storage(self):
+        for name in ("organization.mjs","organization-model.mjs"):
+            code=(ROOT/name).read_text(encoding="utf-8")
+            for marker in ("fetch(","XMLHttpRequest","WebSocket","document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
+                self.assertNotIn(marker,code)

@@ -128,3 +128,9 @@ Rigenera la fixture pubblica dopo aver installato requirements-lab.txt in un amb
 [Confronto SDK](docs/telemetry.html): otto trace misurate di OpenTelemetry 1.46.2, Logfire 6.3.0, Langfuse 5.3.0 e LangSmith 0.18.2, in due scenari (successo / errore). I sink sono locali: OTLP HTTP/protobuf e Run API JSON su loopback, exporter in memoria per Logfire/Langfuse. Non ci sono backend hosted. Waterfall, identificativi, gerarchia e import/export OTLP JSON ridotto (singola trace con ID esadecimali, senza attributi completi, UUID LangSmith non convertiti).
 
 Esecuzione: `python -m pip install -r requirements-observability.txt` e `python -m lab.observability_arena`. Versioni dirette fissate, non lockfile transitivo. Guida: [Observability Arena](design/observability-arena.md). Configurazione Collector debug inclusa, esecuzione Docker non collaudata.
+
+### V2.7 · Agent Organization Lab
+
+[Mission control interattivo](docs/organization.html) per un team agentico virtuale: grafo di dipendenze, task board, heartbeat, budget a crediti, approvazione umana, memoria condivisa con controllo accessi simulato e audit esportabile. Ispirato ai concetti pubblici di Raven e Paperclip, non integra né redistribuisce i due prodotti. Il modello non esegue agenti, LLM o azioni esterne. Esercizi, semantica e limiti in [design/organization-lab.md](design/organization-lab.md).
+
+Esegui lo stesso modello del browser con `node lab/organization-demo.mjs`; verifica con `node --test tests/organization.test.mjs`. Nessuna dipendenza aggiuntiva, nessuna persistenza.

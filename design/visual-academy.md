@@ -41,3 +41,7 @@ Framework Arena sostituisce la pagina comparativa statica con quattro replay nor
 ## Incremento V2.6
 
 Observability Arena: selezione scenario successo/errore, quattro schede SDK, waterfall selezionabile e dettaglio ID/timestamp; le durate sono misurate dagli SDK ma non confrontabili come benchmark. Import OTLP JSON ristretto a una trace completa (max 100 span, 1 MB) con ID esadecimali; nessun upload e attributi scartati. Export OTLP ridotto dalla fixture solo per SDK con ID OTLP; niente conversione inventata degli UUID LangSmith. Tutti gli SDK hanno sink locali verificati; configurazione Collector distinta dal ricevitore di test.
+
+## Incremento V2.7
+
+Agent Organization Lab: grafico DAG originale, task board, heartbeat, crediti virtuali prenotati prima dell'esecuzione, gate umano e vista memoria per ruolo. L'audit è un export di eventi di dominio, non una trace OTLP. Il modello JS puro è riutilizzato da CLI, test e UI. Animazione CSS disattivata con prefers-reduced-motion. Simulazione in RAM, non replica Raven/Paperclip né controllo accessi reale.
