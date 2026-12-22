@@ -53,3 +53,7 @@ Catalogo esteso da 10 a 22 lezioni con ricerca testuale, categorie e conteggio f
 ## Incremento V2.9
 
 Memory & Context Lab: confronto simultaneo delle tre strategie, inspector dei record con score, scadenze e accesso simulato, composizione del contesto con budget di parole e risposta ancorata a fonte o astensione. Nessuna chiamata a LLM, embedding, storage o servizio esterno. Animazione CSS riducibile, niente nuova dipendenza.
+
+## Incremento V2.10
+
+Security & Guardrails Lab: pipeline originale con cinque controlli, scenario sintetico selezionabile, avanzamento manuale o automatico, approvazione/rifiuto e audit visibile. L'output non compare prima del suo gate; la proposta resta distinta dal payload minimizzato. Il modello JS puro è riutilizzato da CLI e test; nessuna azione reale, autenticazione, LLM o prova di sicurezza. CSS con supporto movimento ridotto; nessuna nuova dipendenza o storage.

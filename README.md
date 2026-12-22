@@ -142,3 +142,7 @@ Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetic
 ### V2.9 · Memory & Context Lab
 
 [Laboratorio della memoria](docs/memory.html): confronta Recency, Retrieval per tag e Hybrid, sulle stesse quattro richieste sintetiche. Memoria episodica, semantica e condivisa; filtri ruolo/scadenza, budget a parole, Top K, context assembly, provenance e astensione. Modello JS puro, nessun LLM né embedding, dati locali e controllo accessi solo didattico. [Guida e limiti](design/memory-lab.md); CLI: `node lab/memory-demo.mjs`.
+
+### V2.10 · Security & Guardrails Lab
+
+[Laboratorio di sicurezza](docs/security.html): sette scenari sintetici con pipeline a cinque gate, controllo della provenienza, permessi, schema e minimizzazione, decisione umana e validazione del risultato. Replay passo-passo, inspector e audit in memoria. Nessuna azione reale, nessun LLM né garanzia di sicurezza di produzione. [Guida e limiti](design/security-lab.md); CLI: `node lab/security-demo.mjs`.
