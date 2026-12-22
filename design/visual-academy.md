@@ -61,3 +61,7 @@ Security & Guardrails Lab: pipeline originale con cinque controlli, scenario sin
 ## Incremento V2.11
 
 Evaluation Arena: confronto baseline/candidate sul medesimo dataset, indicatori con numeratore e denominatore, matrice case-level selezionabile, eventi reali delle funzioni sintetiche e gate regressioni/criticità. Modello puro condiviso da pagina, CLI e test; animazioni CSS riducibili. Non è un benchmark LLM, non usa servizi ospitati o persistenza.
+
+## Incremento V2.12
+
+Cost & Performance Lab: tre architetture, stesso carico deterministico, token e prezzi sintetici modificabili, gate di ammissione per richiesta e cache worker. Gantt SVG originale ad asse comune, controlli manuali/automatici, matrice selezionabile e contatori. Nessuna misura di qualità o benchmark; media solo per completati e completamento esplicito. Modello puro, CLI e test; nessuna dipendenza aggiuntiva e nessuna persistenza.

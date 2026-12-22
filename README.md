@@ -150,3 +150,7 @@ Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetic
 ### V2.11 · Evaluation Arena
 
 [Evaluation Arena](docs/evaluation.html): nove casi sintetici, quattro strategie eseguite localmente, answer exact match, tool sequence, errori critici e regressioni per caso. Matrice comparativa e replay dei due percorsi. Gate iniziale bloccato nonostante l'8/9 della candidate regressiva. Nessun LLM né benchmark reale. [Guida e limiti](design/evaluation-arena.md); CLI: `node lab/evaluation-demo.mjs`.
+
+### V2.12 · Cost & Performance Lab
+
+[Simulatore](docs/cost.html) su otto richieste: sequenziale, parallelo e cache, crediti virtuali e gate di budget, costo input/output, latenza e critical path con replay. Parametri modificabili, timeline ad asse comune, completamento e medie su soli completati. Nessuna tariffa commerciale, benchmark o API reale. [Modello ed esercizi](design/cost-lab.md); CLI: `node lab/cost-demo.mjs`.
