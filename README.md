@@ -15,7 +15,7 @@ node --test tests/replay.test.mjs  # facoltativo: Node 18+
 python -m http.server 8000 --directory docs
 ```
 
-Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 incluso localmente, senza CDN, cookie, analytics o font remoti. Se ne pubblichi una copia, aggiorna titolare e contatto [nell'informativa privacy](docs/privacy.html). Resta da approvare [la licenza del progetto](docs/licenses.html). Per pubblicarlo su GitHub Pages seleziona Settings → Pages → Deploy from a branch → main /docs.
+Apri http://localhost:8000. Il viewer usa Anime.js 4.2.2 incluso localmente, senza CDN, cookie, analytics o font remoti. Il sito usa GitHub Pages, che registra gli IP per sicurezza. Il titolare deve completare identità, recapito privato e valutazione dei trattamenti nell'[informativa privacy](docs/privacy.html); vedi [audit navigazione e privacy](design/navigation-privacy-audit.md). Resta da approvare [la licenza del progetto](docs/licenses.html). Per pubblicarlo su GitHub Pages seleziona Settings → Pages → Deploy from a branch → main /docs.
 
 ## Pattern disponibili
 
