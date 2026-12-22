@@ -162,3 +162,9 @@ Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetic
 ### V2.14 · Architecture Builder
 
 [Editor visuale](docs/builder.html) di DAG di dipendenze: nove tipi di nodo, quattro preset, modifica e collegamento tramite selettori, layout automatico, validazione strutturale, replay per livelli e gate umano. Import/export JSON locale v1 e download esplicito. Non esegue agenti o protocolli. [Contratto ed esercizi](design/builder-lab.md); CLI: `node lab/builder-demo.mjs`.
+
+### V2.15 · Learning Paths & Challenges
+
+[Percorsi formativi](docs/learning.html): cinque percorsi, tutte le 22 lezioni del catalogo, sedici esercizi con quiz e feedback, punteggio di sessione e una sfida finale con verifica automatica di JSON v1 del Builder. Le risorse si aprono in nuove schede; nessun account, salvataggio automatico, certificazione o LLM-as-judge. [Guida per docenti](design/learning-paths.md).
+
+La roadmap V2.8–V2.15 è completata nella sua forma didattica. I laboratori distinguono simulazioni, esecuzioni SDK locali e sistemi reali; le limitazioni specifiche sono documentate nelle rispettive guide. Rimangono possibili miglioramenti di accessibilità, collaudo multipiattaforma e funzionalità avanzate (LLM, retrieval vettoriale, runtime per workflow), non richiesti per usare i laboratori statici.

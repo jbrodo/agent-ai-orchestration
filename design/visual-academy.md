@@ -73,3 +73,7 @@ RAG & Agentic RAG Lab: chunk inspector con offset, confronto tra retrieval singo
 ## Incremento V2.14
 
 Architecture Builder: grafo SVG con layout a livelli, nodi selezionabili, editor e collegamenti tramite controlli, quattro preset, schema JSON v1 chiuso con import/export locale. Validazione DAG e gate per scritture, replay a fasi con pausa umana. Modello puro condiviso da pagina, CLI e test; nessuna libreria aggiuntiva o persistenza, nessuna esecuzione reale.
+
+## Incremento V2.15
+
+Learning Paths & Challenges: cinque percorsi con tutte le 22 lezioni del catalogo e i laboratori tematici; sedici compiti di osservazione con verifica a scelta singola e feedback, progressi session-only e capstone con rubric strutturale sul JSON v1 del Builder. Le risorse si aprono in nuove schede; nessuna persistenza, certificazione, servizio o dipendenza aggiuntiva. Roadmap didattica V2.8–V2.15 completata.
