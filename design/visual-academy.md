@@ -49,3 +49,7 @@ Agent Organization Lab: grafico DAG originale, task board, heartbeat, crediti vi
 ## Incremento V2.8
 
 Catalogo esteso da 10 a 22 lezioni con ricerca testuale, categorie e conteggio filtrato. Dodici esempi Python deterministici generano le tracce; il replay Anime.js e l'inspector condivisi non cambiano formato. Quiz originali, feedback, test di comportamento e documentazione dei limiti. Nessuna nuova libreria.
+
+## Incremento V2.9
+
+Memory & Context Lab: confronto simultaneo delle tre strategie, inspector dei record con score, scadenze e accesso simulato, composizione del contesto con budget di parole e risposta ancorata a fonte o astensione. Nessuna chiamata a LLM, embedding, storage o servizio esterno. Animazione CSS riducibile, niente nuova dipendenza.

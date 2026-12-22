@@ -138,3 +138,7 @@ Esegui lo stesso modello del browser con `node lab/organization-demo.mjs`; verif
 ### V2.8 · Advanced Patterns
 
 Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetici e due trace di protocolli locali. Nuovi pattern: ReAct, Planner–Executor, Evaluator–Optimizer, Reflection, Swarm, Multi-Agent Debate, Blackboard, Dynamic DAG, Pub/Sub, Saga, Checkpoint/Resume, Idempotency Key. Ricerca e filtri per categoria, microlezioni e quiz dedicati. I modelli deterministici in lab/patterns.py generano le fixture, non simulazioni di output LLM spacciate per esecuzioni. [Guida e limiti](design/advanced-patterns.md).
+
+### V2.9 · Memory & Context Lab
+
+[Laboratorio della memoria](docs/memory.html): confronta Recency, Retrieval per tag e Hybrid, sulle stesse quattro richieste sintetiche. Memoria episodica, semantica e condivisa; filtri ruolo/scadenza, budget a parole, Top K, context assembly, provenance e astensione. Modello JS puro, nessun LLM né embedding, dati locali e controllo accessi solo didattico. [Guida e limiti](design/memory-lab.md); CLI: `node lab/memory-demo.mjs`.

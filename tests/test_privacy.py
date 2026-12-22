@@ -110,3 +110,9 @@ class PrivacyTests(unittest.TestCase):
             code=(ROOT/name).read_text(encoding="utf-8")
             for marker in ("fetch(","XMLHttpRequest","WebSocket","document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
                 self.assertNotIn(marker,code)
+
+    def test_memory_has_no_network_or_storage(self):
+        for name in ("memory.mjs","memory-model.mjs"):
+            code=(ROOT/name).read_text(encoding="utf-8")
+            for marker in ("fetch(","XMLHttpRequest","WebSocket","document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
+                self.assertNotIn(marker,code)
