@@ -158,3 +158,7 @@ Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetic
 ### V2.13 · RAG & Agentic RAG Lab
 
 [Retrieval arena](docs/rag.html): corpus fittizio di sette documenti, cinque query, chunking per parole con overlap, ranking lessicale e reranking per stato fonte, riscrittura deterministica e ciclo limitato di ricerca degli aspetti mancanti. Replay comparativo, citazioni estrattive, risposta parziale o astensione. Nessun embedding né LLM. [Guida e limiti](design/rag-lab.md); CLI: `node lab/rag-demo.mjs`.
+
+### V2.14 · Architecture Builder
+
+[Editor visuale](docs/builder.html) di DAG di dipendenze: nove tipi di nodo, quattro preset, modifica e collegamento tramite selettori, layout automatico, validazione strutturale, replay per livelli e gate umano. Import/export JSON locale v1 e download esplicito. Non esegue agenti o protocolli. [Contratto ed esercizi](design/builder-lab.md); CLI: `node lab/builder-demo.mjs`.

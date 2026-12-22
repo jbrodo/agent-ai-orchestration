@@ -69,3 +69,7 @@ Cost & Performance Lab: tre architetture, stesso carico deterministico, token e 
 ## Incremento V2.13
 
 RAG & Agentic RAG Lab: chunk inspector con offset, confronto tra retrieval singolo e ciclo limitato, pool di ranking e selezione Top K, citazioni letterali selezionabili e verifica fonte corrente. Controlli chunking/overlap/Top K, replay manuale o automatico, CSS con movimento ridotto. Corpus, algoritmo e test locali, nessun embedding, LLM o persistenza.
+
+## Incremento V2.14
+
+Architecture Builder: grafo SVG con layout a livelli, nodi selezionabili, editor e collegamenti tramite controlli, quattro preset, schema JSON v1 chiuso con import/export locale. Validazione DAG e gate per scritture, replay a fasi con pausa umana. Modello puro condiviso da pagina, CLI e test; nessuna libreria aggiuntiva o persistenza, nessuna esecuzione reale.
