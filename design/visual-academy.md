@@ -45,3 +45,7 @@ Observability Arena: selezione scenario successo/errore, quattro schede SDK, wat
 ## Incremento V2.7
 
 Agent Organization Lab: grafico DAG originale, task board, heartbeat, crediti virtuali prenotati prima dell'esecuzione, gate umano e vista memoria per ruolo. L'audit è un export di eventi di dominio, non una trace OTLP. Il modello JS puro è riutilizzato da CLI, test e UI. Animazione CSS disattivata con prefers-reduced-motion. Simulazione in RAM, non replica Raven/Paperclip né controllo accessi reale.
+
+## Incremento V2.8
+
+Catalogo esteso da 10 a 22 lezioni con ricerca testuale, categorie e conteggio filtrato. Dodici esempi Python deterministici generano le tracce; il replay Anime.js e l'inspector condivisi non cambiano formato. Quiz originali, feedback, test di comportamento e documentazione dei limiti. Nessuna nuova libreria.

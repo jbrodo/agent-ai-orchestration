@@ -3,7 +3,8 @@ import {clampTime,eventState,nextStep,frame,validateTrace,waterfallRows} from '.
 
 import {parallelBranches,branchFrame,inspectorSnapshot} from './lesson.mjs?v=2.1.1';
 
-import {getGuide} from './lesson-guide.mjs?v=2.1.1';
+import {getGuide} from './lesson-guide.mjs?v=2.8.0';
+import {category,matches,pythonExample} from './catalog-model.mjs?v=2.8.0';
 
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
@@ -31,6 +32,7 @@ function select(t){
  $('lesson-steps').replaceChildren();
  for(const text of guide.steps){const li=document.createElement('li');li.textContent=text;$('lesson-steps').append(li)}
  buildQuiz(guide);
+ const example=pythonExample(t,imported.has(t.id));$('pattern-code').hidden=!example;$('pattern-code').open=false;$('pattern-snippet').textContent=example||'';
  buildPilot(t);
  $('seek').max=t.duration_ms;$('graph').replaceChildren(svg('title',{id:'graph-title'},t.title));
  $('events').replaceChildren();
@@ -140,6 +142,13 @@ function play(){
 function advance(){stop();render(nextStep(trace,cursor))}
 $('play').addEventListener('click',play);$('step').addEventListener('click',()=>trace&&advance());$('reset').addEventListener('click',()=>{if(trace){stop();render(0)}});$('seek').addEventListener('input',e=>{if(trace){stop();render(Number(e.target.value))}});$('speed').addEventListener('change',()=>{if(animation){stop();play()}});
 if(reduced){$('play').textContent='Passo successivo';$('status').textContent='Movimento ridotto attivo: la riproduzione avanza per passi.'}
+const categoryLabels={basic:'Fondamenti',advanced:'Coordinamento',protocol:'Messaggistica',reliability:'Affidabilità',imported:'Importata'};
+function filterCatalog(){
+ const filter=$('catalog-filter').value,query=$('catalog-search').value;let shown=0;
+ for(const b of $('patterns').children){const t=traces.find(t=>t.id===b.dataset.id);b.hidden=!matches(t,filter,query,imported.has(t.id));if(!b.hidden)shown++}
+ $('catalog-count').textContent=shown+' / '+traces.length+' lezioni';$('catalog-empty').hidden=shown!==0;
+}
+$('catalog-filter').addEventListener('change',filterCatalog);$('catalog-search').addEventListener('input',filterCatalog);
 function addTrace(t){
  validateTrace(t);
  if(traces.some(x=>x.id===t.id))throw Error('ID trace già presente: '+t.id);
@@ -148,9 +157,10 @@ function addTrace(t){
  const icon=document.createElement('span');icon.className='pattern-icon';icon.setAttribute('aria-hidden','true');icon.textContent=marks[t.id]||(t.mode==='local-a2a'?'⇄':'⇆');
  const title=document.createElement('span');title.className='pattern-title';title.textContent=t.title;
  const kind=document.createElement('span');kind.className='pattern-type';kind.textContent=({synthetic:'Pattern · simulazione','local-mcp':'Protocollo · SDK','local-a2a':'Protocollo · HTTP','framework-mock':'Framework · mock'})[t.mode];
+ const cat=category(t,imported.has(t.id));b.dataset.category=cat;kind.textContent=categoryLabels[cat]+' · '+(t.mode==='synthetic'?'Simulazione':t.mode==='local-mcp'?'SDK':t.mode==='local-a2a'?'HTTP':'Mock');
  b.append(icon,title,kind);
  b.addEventListener('click',()=>{select(t);$('lesson').scrollIntoView({behavior:reduced?'auto':'smooth'});});$('patterns').append(b);
- $('catalog-count').textContent=traces.length+' lezioni disponibili';
+ filterCatalog();
 }
 $('trace-file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -161,7 +171,7 @@ $('trace-file').addEventListener('change',async e=>{
   const ids=new Set(traces.map(t=>t.id));
   for(const t of items){validateTrace(t);if(ids.has(t.id))throw Error('ID trace già presente: '+t.id);ids.add(t.id)}
   for(const t of items){imported.add(t.id);addTrace(t)}
-  select(items[0]);$('import-status').textContent=items.length+' tracce caricate in memoria. Nessun upload.';
+  $('catalog-filter').value='imported';$('catalog-search').value='';filterCatalog();select(items[0]);$('import-status').textContent=items.length+' tracce caricate in memoria. Nessun upload.';
  }catch(err){$('import-status').textContent=err.message}finally{e.target.value=''}
 });
 try{

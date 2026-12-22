@@ -134,3 +134,7 @@ Esecuzione: `python -m pip install -r requirements-observability.txt` e `python 
 [Mission control interattivo](docs/organization.html) per un team agentico virtuale: grafo di dipendenze, task board, heartbeat, budget a crediti, approvazione umana, memoria condivisa con controllo accessi simulato e audit esportabile. Ispirato ai concetti pubblici di Raven e Paperclip, non integra né redistribuisce i due prodotti. Il modello non esegue agenti, LLM o azioni esterne. Esercizi, semantica e limiti in [design/organization-lab.md](design/organization-lab.md).
 
 Esegui lo stesso modello del browser con `node lab/organization-demo.mjs`; verifica con `node --test tests/organization.test.mjs`. Nessuna dipendenza aggiuntiva, nessuna persistenza.
+
+### V2.8 · Advanced Patterns
+
+Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetici e due trace di protocolli locali. Nuovi pattern: ReAct, Planner–Executor, Evaluator–Optimizer, Reflection, Swarm, Multi-Agent Debate, Blackboard, Dynamic DAG, Pub/Sub, Saga, Checkpoint/Resume, Idempotency Key. Ricerca e filtri per categoria, microlezioni e quiz dedicati. I modelli deterministici in lab/patterns.py generano le fixture, non simulazioni di output LLM spacciate per esecuzioni. [Guida e limiti](design/advanced-patterns.md).

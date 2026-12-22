@@ -140,4 +140,196 @@ def mcp_simulation():
     t.send("client","host","response",t.result,end)
     return t.export()
 
-PATTERNS=(tool_calling,parallel,handoff,sequential,route,agents_as_tools,retry_fallback,mcp_simulation)
+def react_loop(available=True, limit=3):
+    """Scripted public decision/action/observation loop; no hidden model reasoning."""
+    t=Trace("react-loop","ReAct · Action / Observation","L'agente sceglie un'azione in base all'osservazione precedente.",
+        "Il prossimo tool dipende dall'output osservato; un limite esplicito impedisce loop infiniti.",
+        [node("user","Utente","human",90,170),node("agent","Agent","agent",310,170),node("search","Catalog","tool",590,80),node("stock","Stock","tool",590,260)])
+    end=t.send("user","agent","request",{"query":"penna blu"},0)
+    product=None; qty=None; actions=0
+    while actions<limit:
+        if product is None:
+            actions+=1; end=t.send("agent","search","tool.call",{"query":"penna blu"},end)
+            product="P01" if available else None
+            end=t.send("search","agent","observation",{"product":product},end,status="ok" if product else "error")
+        else:
+            actions+=1; end=t.send("agent","stock","tool.call",{"id":product},end)
+            qty=7;end=t.send("stock","agent","observation",{"stock":qty},end);break
+    t.result={"stock":qty,"actions":actions,"status":"done" if qty is not None else "limit"}
+    t.send("agent","user","response",t.result,end,status="ok" if qty is not None else "error")
+    return t.export()
+
+def planner_executor(valid=True):
+    t=Trace("planner-executor","Planner–Executor","Il planner produce un piano strutturato, l'executor valida e segue i passi.",
+        "Il piano è un artefatto verificabile, distinto dal codice che lo esegue.",
+        [node("user","Utente","human",90,170),node("plan","Planner","agent",300,75),node("exec","Executor","agent",300,265),node("tool","Stock Tool","tool",590,170)])
+    end=t.send("user","plan","request",{"goal":"stock ABC"},0)
+    plan=[{"action":"lookup","id":"ABC"} if valid else {"action":"delete","id":"ABC"}]
+    end=t.send("plan","exec","plan",{"steps":plan},end)
+    if all(s["action"]=="lookup" for s in plan):
+        results=[]
+        for step in plan:
+            end=t.send("exec","tool","tool.call",step,end)
+            results.append({"stock":42});end=t.send("tool","exec","tool.result",results[-1],end)
+        t.result={"results":results,"accepted":True}
+    else:t.result={"accepted":False,"error":"action_not_allowed"}
+    t.send("exec","user","response",t.result,end,status="ok" if t.result["accepted"] else "error")
+    return t.export()
+
+def evaluator_optimizer(limit=3):
+    t=Trace("evaluator-optimizer","Evaluator–Optimizer","Una bozza riceve feedback da un valutatore fino a una soglia.",
+        "Separare generazione e criterio di verifica; fissare il numero massimo di revisioni.",
+        [node("user","Utente","human",90,170),node("writer","Optimizer","agent",315,170),node("eval","Evaluator","agent",590,170)])
+    end=t.send("user","writer","request",{"required":["titolo","fonte"]},0)
+    fields=["titolo"]; passed=False; rounds=0
+    for _ in range(limit):
+        rounds+=1
+        end=t.send("writer","eval","candidate",{"fields":list(fields),"round":rounds},end)
+        missing=[x for x in ["titolo","fonte"] if x not in fields];passed=not missing
+        end=t.send("eval","writer","feedback",{"accepted":passed,"missing":missing},end,status="ok" if passed else "error")
+        if passed:break
+        fields.extend(missing)
+    t.result={"accepted":passed,"rounds":rounds}
+    t.send("writer","user","response",t.result,end,status="ok" if passed else "error")
+    return t.export()
+
+def reflection():
+    t=Trace("reflection","Reflection · Self-check","Lo stesso agente controlla una propria risposta con un criterio esplicito.",
+        "Il self-check non è una valutazione indipendente; qui il controllo si basa su un calcolo verificabile.",
+        [node("user","Utente","human",90,170),node("agent","Writer","agent",315,170),node("check","Calculator","tool",590,170)])
+    end=t.send("user","agent","request",{"quantity":3,"price":15},0)
+    draft=40
+    end=t.send("agent","check","verify",{"draft":draft,"quantity":3,"price":15},end)
+    total=3*15;end=t.send("check","agent","observation",{"expected":total,"matches":draft==total},end,status="error" if draft!=total else "ok")
+    t.result={"initial":draft,"corrected":total,"revision":draft!=total}
+    t.send("agent","user","response",t.result,end)
+    return t.export()
+
+def swarm():
+    t=Trace("swarm","Swarm · Peer Handoff","Gli agenti coordinano il passaggio senza un supervisor centrale.",
+        "Ogni peer sceglie il successivo in base alle capacità; un insieme visited evita cicli.",
+        [node("user","Utente","human",90,170),node("triage","Triage","agent",310,75),node("stock","Stock Peer","agent",590,75),node("ship","Ship Peer","agent",590,260)])
+    end=t.send("user","triage","request",{"needs":["stock","shipping"]},0)
+    capabilities={"stock":"stock","shipping":"ship"};owner="triage";visited={owner};results={}
+    for need in ["stock","shipping"]:
+        peer=capabilities[need]
+        if peer in visited:break
+        visited.add(peer);end=t.send(owner,peer,"handoff",{"need":need,"context":dict(results)},end)
+        results[need]={"stock":42,"shipping":2}[need];owner=peer
+    t.result={"values":results,"owner":owner}
+    t.send(owner,"user","response",t.result,end)
+    return t.export()
+
+def debate():
+    t=Trace("debate","Multi-Agent Debate","Due specialisti discutono proposte incompatibili; un arbitro applica un criterio.",
+        "Il disaccordo è esplicito. Il risultato dipende dal criterio di arbitraggio, non dal numero di agenti.",
+        [node("user","Utente","human",90,170),node("judge","Judge","agent",300,170),node("a","Speed","agent",580,75),node("b","Cost","agent",580,265)])
+    end=t.send("user","judge","request",{"max_cost":10,"goal":"minimize_days"},0)
+    a=t.send("judge","a","delegate",{"focus":"speed"},end);b=t.send("judge","b","delegate",{"focus":"cost"},end)
+    proposals={"a":{"cost":15,"days":1},"b":{"cost":8,"days":3}}
+    a=t.send("a","b","proposal",proposals["a"],a);b=t.send("b","a","proposal",proposals["b"],b)
+    a=t.send("a","judge","argument",proposals["a"],a);b=t.send("b","judge","argument",proposals["b"],b)
+    winner=min((k for k,p in proposals.items() if p["cost"]<=10),key=lambda k:proposals[k]["days"])
+    t.result={"winner":winner,**proposals[winner]}
+    t.send("judge","user","response",t.result,max(a,b))
+    return t.export()
+
+def blackboard():
+    t=Trace("blackboard","Blackboard","Specialisti indipendenti collaborano leggendo e scrivendo uno stato comune.",
+        "Versioni e scritture condizionali impediscono aggiornamenti persi; la lavagna non è una chat.",
+        [node("user","Utente","human",90,170),node("board","Blackboard","tool",350,170),node("a","Stock Agent","agent",590,75),node("b","Price Agent","agent",590,265)])
+    end=t.send("user","board","request",{"product":"ABC"},0);state={};version=0
+    # Both agents read version zero before either write.
+    snapshots={}
+    for agent in ("a","b"):
+        read=t.send(agent,"board","read",{},end)
+        snapshots[agent]=t.send("board",agent,"snapshot",{"version":0,"state":{}},read)
+    end=max(snapshots.values())
+    for agent,key,value in [("a","stock",42),("b","price",15)]:
+        expected=0
+        end=t.send(agent,"board","compare_and_set",{"expected_version":expected,key:value},end)
+        if expected!=version:
+            end=t.send("board",agent,"conflict",{"actual_version":version},end,status="error")
+            end=t.send(agent,"board","read",{},end)
+            end=t.send("board",agent,"snapshot",{"version":version,"state":dict(state)},end)
+            expected=version
+            end=t.send(agent,"board","compare_and_set",{"expected_version":expected,key:value},end)
+        if expected==version:state[key]=value;version+=1
+        end=t.send("board",agent,"ack",{"version":version},end)
+    t.result={"state":state,"version":version}
+    t.send("board","user","response",t.result,end)
+    return t.export()
+
+def dynamic_dag(needs_shipping=True):
+    t=Trace("dynamic-dag","Dynamic DAG","Il coordinatore costruisce un grafo di attività a partire dalla richiesta.",
+        "Il DAG nasce a runtime; le dipendenze impongono il join prima dell'aggregazione.",
+        [node("user","Utente","human",90,170),node("manager","Coordinator","agent",305,170),node("stock","Stock","agent",590,75),node("ship","Shipping","agent",590,265)])
+    end=t.send("user","manager","request",{"shipping":needs_shipping},0)
+    required=["stock"]+(["ship"] if needs_shipping else []);ends=[];results={}
+    for task in required:
+        start=t.send("manager",task,"delegate",{"deps":[]},end)
+        results[task]=42 if task=="stock" else 2
+        ends.append(t.send(task,"manager","result",{task:results[task]},start,700 if task=="stock" else 1000))
+    t.result={"dag":{**{k:[] for k in required},"join":required},"values":results}
+    t.send("manager","user","response",t.result,max(ends))
+    return t.export()
+
+def pubsub():
+    t=Trace("pubsub","Pub/Sub","Un produttore pubblica un evento a un broker che lo distribuisce agli iscritti.",
+        "Il produttore non conosce i consumer; la consegna e gli acknowledgment sono distinti.",
+        [node("producer","Producer","agent",90,170),node("broker","Broker","tool",310,170),node("a","Inventory","agent",590,75),node("b","Analytics","agent",590,265)])
+    subscribers=["a","b"];event={"event_id":"order-1","topic":"orders"}
+    end=t.send("producer","broker","publish",event,0)
+    ack=t.send("broker","producer","accepted",{"queued":True},end);acks=[]
+    for subscriber in subscribers:
+        delivery=t.send("broker",subscriber,"deliver",event,end)
+        acks.append(t.send(subscriber,"broker","ack",{"event_id":event["event_id"]},delivery))
+    t.result={"accepted_at":ack,"acknowledged":subscribers,"completed_at":max(acks)}
+    return t.export()
+
+def saga(fail=True):
+    t=Trace("saga","Saga · Compensation","Una prenotazione fallita attiva una compensazione della fase già completata.",
+        "La compensazione è una nuova azione applicativa, non un rollback atomico distribuito.",
+        [node("user","Utente","human",90,170),node("coord","Coordinator","agent",310,170),node("stock","Stock","tool",590,75),node("ship","Shipping","tool",590,265)])
+    end=t.send("user","coord","request",{"order":"ABC"},0)
+    end=t.send("coord","stock","reserve",{"quantity":1},end);reserved=True
+    end=t.send("stock","coord","result",{"reserved":reserved},end)
+    end=t.send("coord","ship","reserve",{},end)
+    end=t.send("ship","coord","result",{"reserved":not fail},end,status="error" if fail else "ok")
+    if fail:
+        end=t.send("coord","stock","compensate",{"release":1},end);reserved=False
+        end=t.send("stock","coord","result",{"reserved":reserved},end)
+    t.result={"stock_reserved":reserved,"shipping_reserved":not fail,"status":"compensated" if fail else "done"}
+    t.send("coord","user","response",t.result,end)
+    return t.export()
+
+def checkpoint_resume():
+    t=Trace("checkpoint-resume","Checkpoint / Resume","Un worker interrompe il processo e riparte dall'ultimo checkpoint confermato.",
+        "Il checkpoint conserva il progresso logico; gli effetti esterni richiedono anche idempotenza.",
+        [node("user","Utente","human",90,170),node("worker","Worker","agent",305,170),node("store","Checkpoint","tool",590,170)])
+    end=t.send("user","worker","request",{"steps":[1,2,3]},0)
+    done=[1,2];checkpoint={"completed":list(done)}
+    end=t.send("worker","store","save",checkpoint,end)
+    end=t.send("store","worker","ack",{"saved":True},end)
+    end=t.send("worker","user","interrupted",{"reason":"worker_restart"},end,status="error")
+    done=[];end=t.send("worker","store","load",{},end)
+    done=list(checkpoint["completed"]);end=t.send("store","worker","snapshot",checkpoint,end)
+    resumed=[x for x in [1,2,3] if x not in done];done.extend(resumed)
+    t.result={"completed":done,"resumed":resumed};t.send("worker","user","response",t.result,end)
+    return t.export()
+
+def idempotency():
+    t=Trace("idempotency","Idempotency Key","Una risposta persa induce un retry con la stessa chiave, senza replicare l'effetto.",
+        "Il servizio associa chiave e risultato: una richiesta ripetuta non modifica di nuovo lo stato.",
+        [node("user","Utente","human",90,170),node("agent","Order Agent","agent",315,170),node("tool","Order API","tool",590,170)])
+    end=t.send("user","agent","request",{"order":"ABC"},0);saved={};effects=0
+    for attempt in [1,2]:
+        key="order-ABC";end=t.send("agent","tool","create",{"key":key,"attempt":attempt},end)
+        duplicate=key in saved
+        if not duplicate:effects+=1;saved[key]={"order_id":"O1"}
+        end=t.send("tool","agent","timeout" if attempt==1 else "result",{"lost":True} if attempt==1 else {**saved[key],"duplicate":duplicate},end,status="error" if attempt==1 else "ok")
+    t.result={**saved[key],"effects":effects,"attempts":2}
+    t.send("agent","user","response",t.result,end)
+    return t.export()
+
+PATTERNS=(tool_calling,parallel,handoff,sequential,route,agents_as_tools,retry_fallback,mcp_simulation,react_loop,planner_executor,evaluator_optimizer,reflection,swarm,debate,blackboard,dynamic_dag,pubsub,saga,checkpoint_resume,idempotency)

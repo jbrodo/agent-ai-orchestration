@@ -822,5 +822,1604 @@
       "stock": 42,
       "protocol": "MCP (simulazione)"
     }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "react-loop",
+    "title": "ReAct · Action / Observation",
+    "description": "L'agente sceglie un'azione in base all'osservazione precedente.",
+    "takeaway": "Il prossimo tool dipende dall'output osservato; un limite esplicito impedisce loop infiniti.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "agent",
+        "label": "Agent",
+        "role": "agent",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "search",
+        "label": "Catalog",
+        "role": "tool",
+        "x": 590,
+        "y": 80
+      },
+      {
+        "id": "stock",
+        "label": "Stock",
+        "role": "tool",
+        "x": 590,
+        "y": 260
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "agent",
+        "kind": "request",
+        "payload": {
+          "query": "penna blu"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "agent",
+        "target": "search",
+        "kind": "tool.call",
+        "payload": {
+          "query": "penna blu"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "search",
+        "target": "agent",
+        "kind": "observation",
+        "payload": {
+          "product": "P01"
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "agent",
+        "target": "stock",
+        "kind": "tool.call",
+        "payload": {
+          "id": "P01"
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "stock",
+        "target": "agent",
+        "kind": "observation",
+        "payload": {
+          "stock": 7
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "agent",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "stock": 7,
+          "actions": 2,
+          "status": "done"
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      }
+    ],
+    "duration_ms": 3600,
+    "result": {
+      "stock": 7,
+      "actions": 2,
+      "status": "done"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "planner-executor",
+    "title": "Planner–Executor",
+    "description": "Il planner produce un piano strutturato, l'executor valida e segue i passi.",
+    "takeaway": "Il piano è un artefatto verificabile, distinto dal codice che lo esegue.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "plan",
+        "label": "Planner",
+        "role": "agent",
+        "x": 300,
+        "y": 75
+      },
+      {
+        "id": "exec",
+        "label": "Executor",
+        "role": "agent",
+        "x": 300,
+        "y": 265
+      },
+      {
+        "id": "tool",
+        "label": "Stock Tool",
+        "role": "tool",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "plan",
+        "kind": "request",
+        "payload": {
+          "goal": "stock ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "plan",
+        "target": "exec",
+        "kind": "plan",
+        "payload": {
+          "steps": [
+            {
+              "action": "lookup",
+              "id": "ABC"
+            }
+          ]
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "exec",
+        "target": "tool",
+        "kind": "tool.call",
+        "payload": {
+          "action": "lookup",
+          "id": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "tool",
+        "target": "exec",
+        "kind": "tool.result",
+        "payload": {
+          "stock": 42
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "exec",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "results": [
+            {
+              "stock": 42
+            }
+          ],
+          "accepted": true
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      }
+    ],
+    "duration_ms": 3000,
+    "result": {
+      "results": [
+        {
+          "stock": 42
+        }
+      ],
+      "accepted": true
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "evaluator-optimizer",
+    "title": "Evaluator–Optimizer",
+    "description": "Una bozza riceve feedback da un valutatore fino a una soglia.",
+    "takeaway": "Separare generazione e criterio di verifica; fissare il numero massimo di revisioni.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "writer",
+        "label": "Optimizer",
+        "role": "agent",
+        "x": 315,
+        "y": 170
+      },
+      {
+        "id": "eval",
+        "label": "Evaluator",
+        "role": "agent",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "writer",
+        "kind": "request",
+        "payload": {
+          "required": [
+            "titolo",
+            "fonte"
+          ]
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "writer",
+        "target": "eval",
+        "kind": "candidate",
+        "payload": {
+          "fields": [
+            "titolo"
+          ],
+          "round": 1
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "eval",
+        "target": "writer",
+        "kind": "feedback",
+        "payload": {
+          "accepted": false,
+          "missing": [
+            "fonte"
+          ]
+        },
+        "status": "error",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "writer",
+        "target": "eval",
+        "kind": "candidate",
+        "payload": {
+          "fields": [
+            "titolo",
+            "fonte"
+          ],
+          "round": 2
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "eval",
+        "target": "writer",
+        "kind": "feedback",
+        "payload": {
+          "accepted": true,
+          "missing": []
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "writer",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "accepted": true,
+          "rounds": 2
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      }
+    ],
+    "duration_ms": 3600,
+    "result": {
+      "accepted": true,
+      "rounds": 2
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "reflection",
+    "title": "Reflection · Self-check",
+    "description": "Lo stesso agente controlla una propria risposta con un criterio esplicito.",
+    "takeaway": "Il self-check non è una valutazione indipendente; qui il controllo si basa su un calcolo verificabile.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "agent",
+        "label": "Writer",
+        "role": "agent",
+        "x": 315,
+        "y": 170
+      },
+      {
+        "id": "check",
+        "label": "Calculator",
+        "role": "tool",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "agent",
+        "kind": "request",
+        "payload": {
+          "quantity": 3,
+          "price": 15
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "agent",
+        "target": "check",
+        "kind": "verify",
+        "payload": {
+          "draft": 40,
+          "quantity": 3,
+          "price": 15
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "check",
+        "target": "agent",
+        "kind": "observation",
+        "payload": {
+          "expected": 45,
+          "matches": false
+        },
+        "status": "error",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "agent",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "initial": 40,
+          "corrected": 45,
+          "revision": true
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      }
+    ],
+    "duration_ms": 2400,
+    "result": {
+      "initial": 40,
+      "corrected": 45,
+      "revision": true
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "swarm",
+    "title": "Swarm · Peer Handoff",
+    "description": "Gli agenti coordinano il passaggio senza un supervisor centrale.",
+    "takeaway": "Ogni peer sceglie il successivo in base alle capacità; un insieme visited evita cicli.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "triage",
+        "label": "Triage",
+        "role": "agent",
+        "x": 310,
+        "y": 75
+      },
+      {
+        "id": "stock",
+        "label": "Stock Peer",
+        "role": "agent",
+        "x": 590,
+        "y": 75
+      },
+      {
+        "id": "ship",
+        "label": "Ship Peer",
+        "role": "agent",
+        "x": 590,
+        "y": 260
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "triage",
+        "kind": "request",
+        "payload": {
+          "needs": [
+            "stock",
+            "shipping"
+          ]
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "triage",
+        "target": "stock",
+        "kind": "handoff",
+        "payload": {
+          "need": "stock",
+          "context": {}
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "stock",
+        "target": "ship",
+        "kind": "handoff",
+        "payload": {
+          "need": "shipping",
+          "context": {
+            "stock": 42
+          }
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "ship",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "values": {
+            "stock": 42,
+            "shipping": 2
+          },
+          "owner": "ship"
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      }
+    ],
+    "duration_ms": 2400,
+    "result": {
+      "values": {
+        "stock": 42,
+        "shipping": 2
+      },
+      "owner": "ship"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "debate",
+    "title": "Multi-Agent Debate",
+    "description": "Due specialisti discutono proposte incompatibili; un arbitro applica un criterio.",
+    "takeaway": "Il disaccordo è esplicito. Il risultato dipende dal criterio di arbitraggio, non dal numero di agenti.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "judge",
+        "label": "Judge",
+        "role": "agent",
+        "x": 300,
+        "y": 170
+      },
+      {
+        "id": "a",
+        "label": "Speed",
+        "role": "agent",
+        "x": 580,
+        "y": 75
+      },
+      {
+        "id": "b",
+        "label": "Cost",
+        "role": "agent",
+        "x": 580,
+        "y": 265
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "judge",
+        "kind": "request",
+        "payload": {
+          "max_cost": 10,
+          "goal": "minimize_days"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "judge",
+        "target": "a",
+        "kind": "delegate",
+        "payload": {
+          "focus": "speed"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "judge",
+        "target": "b",
+        "kind": "delegate",
+        "payload": {
+          "focus": "cost"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e4",
+        "source": "a",
+        "target": "b",
+        "kind": "proposal",
+        "payload": {
+          "cost": 15,
+          "days": 1
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e5",
+        "source": "b",
+        "target": "a",
+        "kind": "proposal",
+        "payload": {
+          "cost": 8,
+          "days": 3
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e6",
+        "source": "a",
+        "target": "judge",
+        "kind": "argument",
+        "payload": {
+          "cost": 15,
+          "days": 1
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e7",
+        "source": "b",
+        "target": "judge",
+        "kind": "argument",
+        "payload": {
+          "cost": 8,
+          "days": 3
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e8",
+        "source": "judge",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "winner": "b",
+          "cost": 8,
+          "days": 3
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      }
+    ],
+    "duration_ms": 3000,
+    "result": {
+      "winner": "b",
+      "cost": 8,
+      "days": 3
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "blackboard",
+    "title": "Blackboard",
+    "description": "Specialisti indipendenti collaborano leggendo e scrivendo uno stato comune.",
+    "takeaway": "Versioni e scritture condizionali impediscono aggiornamenti persi; la lavagna non è una chat.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "board",
+        "label": "Blackboard",
+        "role": "tool",
+        "x": 350,
+        "y": 170
+      },
+      {
+        "id": "a",
+        "label": "Stock Agent",
+        "role": "agent",
+        "x": 590,
+        "y": 75
+      },
+      {
+        "id": "b",
+        "label": "Price Agent",
+        "role": "agent",
+        "x": 590,
+        "y": 265
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "board",
+        "kind": "request",
+        "payload": {
+          "product": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "a",
+        "target": "board",
+        "kind": "read",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e4",
+        "source": "b",
+        "target": "board",
+        "kind": "read",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "board",
+        "target": "a",
+        "kind": "snapshot",
+        "payload": {
+          "version": 0,
+          "state": {}
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e5",
+        "source": "board",
+        "target": "b",
+        "kind": "snapshot",
+        "payload": {
+          "version": 0,
+          "state": {}
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e6",
+        "source": "a",
+        "target": "board",
+        "kind": "compare_and_set",
+        "payload": {
+          "expected_version": 0,
+          "stock": 42
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e7",
+        "source": "board",
+        "target": "a",
+        "kind": "ack",
+        "payload": {
+          "version": 1
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e8",
+        "source": "b",
+        "target": "board",
+        "kind": "compare_and_set",
+        "payload": {
+          "expected_version": 0,
+          "price": 15
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      },
+      {
+        "id": "e9",
+        "source": "board",
+        "target": "b",
+        "kind": "conflict",
+        "payload": {
+          "actual_version": 1
+        },
+        "status": "error",
+        "start_ms": 3600,
+        "end_ms": 4200
+      },
+      {
+        "id": "e10",
+        "source": "b",
+        "target": "board",
+        "kind": "read",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 4200,
+        "end_ms": 4800
+      },
+      {
+        "id": "e11",
+        "source": "board",
+        "target": "b",
+        "kind": "snapshot",
+        "payload": {
+          "version": 1,
+          "state": {
+            "stock": 42
+          }
+        },
+        "status": "ok",
+        "start_ms": 4800,
+        "end_ms": 5400
+      },
+      {
+        "id": "e12",
+        "source": "b",
+        "target": "board",
+        "kind": "compare_and_set",
+        "payload": {
+          "expected_version": 1,
+          "price": 15
+        },
+        "status": "ok",
+        "start_ms": 5400,
+        "end_ms": 6000
+      },
+      {
+        "id": "e13",
+        "source": "board",
+        "target": "b",
+        "kind": "ack",
+        "payload": {
+          "version": 2
+        },
+        "status": "ok",
+        "start_ms": 6000,
+        "end_ms": 6600
+      },
+      {
+        "id": "e14",
+        "source": "board",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "state": {
+            "stock": 42,
+            "price": 15
+          },
+          "version": 2
+        },
+        "status": "ok",
+        "start_ms": 6600,
+        "end_ms": 7200
+      }
+    ],
+    "duration_ms": 7200,
+    "result": {
+      "state": {
+        "stock": 42,
+        "price": 15
+      },
+      "version": 2
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "dynamic-dag",
+    "title": "Dynamic DAG",
+    "description": "Il coordinatore costruisce un grafo di attività a partire dalla richiesta.",
+    "takeaway": "Il DAG nasce a runtime; le dipendenze impongono il join prima dell'aggregazione.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "manager",
+        "label": "Coordinator",
+        "role": "agent",
+        "x": 305,
+        "y": 170
+      },
+      {
+        "id": "stock",
+        "label": "Stock",
+        "role": "agent",
+        "x": 590,
+        "y": 75
+      },
+      {
+        "id": "ship",
+        "label": "Shipping",
+        "role": "agent",
+        "x": 590,
+        "y": 265
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "manager",
+        "kind": "request",
+        "payload": {
+          "shipping": true
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "manager",
+        "target": "stock",
+        "kind": "delegate",
+        "payload": {
+          "deps": []
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e4",
+        "source": "manager",
+        "target": "ship",
+        "kind": "delegate",
+        "payload": {
+          "deps": []
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "stock",
+        "target": "manager",
+        "kind": "result",
+        "payload": {
+          "stock": 42
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1900
+      },
+      {
+        "id": "e5",
+        "source": "ship",
+        "target": "manager",
+        "kind": "result",
+        "payload": {
+          "ship": 2
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 2200
+      },
+      {
+        "id": "e6",
+        "source": "manager",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "dag": {
+            "stock": [],
+            "ship": [],
+            "join": [
+              "stock",
+              "ship"
+            ]
+          },
+          "values": {
+            "stock": 42,
+            "ship": 2
+          }
+        },
+        "status": "ok",
+        "start_ms": 2200,
+        "end_ms": 2800
+      }
+    ],
+    "duration_ms": 2800,
+    "result": {
+      "dag": {
+        "stock": [],
+        "ship": [],
+        "join": [
+          "stock",
+          "ship"
+        ]
+      },
+      "values": {
+        "stock": 42,
+        "ship": 2
+      }
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "pubsub",
+    "title": "Pub/Sub",
+    "description": "Un produttore pubblica un evento a un broker che lo distribuisce agli iscritti.",
+    "takeaway": "Il produttore non conosce i consumer; la consegna e gli acknowledgment sono distinti.",
+    "nodes": [
+      {
+        "id": "producer",
+        "label": "Producer",
+        "role": "agent",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "broker",
+        "label": "Broker",
+        "role": "tool",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "a",
+        "label": "Inventory",
+        "role": "agent",
+        "x": 590,
+        "y": 75
+      },
+      {
+        "id": "b",
+        "label": "Analytics",
+        "role": "agent",
+        "x": 590,
+        "y": 265
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "producer",
+        "target": "broker",
+        "kind": "publish",
+        "payload": {
+          "event_id": "order-1",
+          "topic": "orders"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "broker",
+        "target": "producer",
+        "kind": "accepted",
+        "payload": {
+          "queued": true
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "broker",
+        "target": "a",
+        "kind": "deliver",
+        "payload": {
+          "event_id": "order-1",
+          "topic": "orders"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e5",
+        "source": "broker",
+        "target": "b",
+        "kind": "deliver",
+        "payload": {
+          "event_id": "order-1",
+          "topic": "orders"
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e4",
+        "source": "a",
+        "target": "broker",
+        "kind": "ack",
+        "payload": {
+          "event_id": "order-1"
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e6",
+        "source": "b",
+        "target": "broker",
+        "kind": "ack",
+        "payload": {
+          "event_id": "order-1"
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      }
+    ],
+    "duration_ms": 1800,
+    "result": {
+      "accepted_at": 1200,
+      "acknowledged": [
+        "a",
+        "b"
+      ],
+      "completed_at": 1800
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "saga",
+    "title": "Saga · Compensation",
+    "description": "Una prenotazione fallita attiva una compensazione della fase già completata.",
+    "takeaway": "La compensazione è una nuova azione applicativa, non un rollback atomico distribuito.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "coord",
+        "label": "Coordinator",
+        "role": "agent",
+        "x": 310,
+        "y": 170
+      },
+      {
+        "id": "stock",
+        "label": "Stock",
+        "role": "tool",
+        "x": 590,
+        "y": 75
+      },
+      {
+        "id": "ship",
+        "label": "Shipping",
+        "role": "tool",
+        "x": 590,
+        "y": 265
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "coord",
+        "kind": "request",
+        "payload": {
+          "order": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "coord",
+        "target": "stock",
+        "kind": "reserve",
+        "payload": {
+          "quantity": 1
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "stock",
+        "target": "coord",
+        "kind": "result",
+        "payload": {
+          "reserved": true
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "coord",
+        "target": "ship",
+        "kind": "reserve",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "ship",
+        "target": "coord",
+        "kind": "result",
+        "payload": {
+          "reserved": false
+        },
+        "status": "error",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "coord",
+        "target": "stock",
+        "kind": "compensate",
+        "payload": {
+          "release": 1
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      },
+      {
+        "id": "e7",
+        "source": "stock",
+        "target": "coord",
+        "kind": "result",
+        "payload": {
+          "reserved": false
+        },
+        "status": "ok",
+        "start_ms": 3600,
+        "end_ms": 4200
+      },
+      {
+        "id": "e8",
+        "source": "coord",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "stock_reserved": false,
+          "shipping_reserved": false,
+          "status": "compensated"
+        },
+        "status": "ok",
+        "start_ms": 4200,
+        "end_ms": 4800
+      }
+    ],
+    "duration_ms": 4800,
+    "result": {
+      "stock_reserved": false,
+      "shipping_reserved": false,
+      "status": "compensated"
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "checkpoint-resume",
+    "title": "Checkpoint / Resume",
+    "description": "Un worker interrompe il processo e riparte dall'ultimo checkpoint confermato.",
+    "takeaway": "Il checkpoint conserva il progresso logico; gli effetti esterni richiedono anche idempotenza.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "worker",
+        "label": "Worker",
+        "role": "agent",
+        "x": 305,
+        "y": 170
+      },
+      {
+        "id": "store",
+        "label": "Checkpoint",
+        "role": "tool",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "worker",
+        "kind": "request",
+        "payload": {
+          "steps": [
+            1,
+            2,
+            3
+          ]
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "worker",
+        "target": "store",
+        "kind": "save",
+        "payload": {
+          "completed": [
+            1,
+            2
+          ]
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "store",
+        "target": "worker",
+        "kind": "ack",
+        "payload": {
+          "saved": true
+        },
+        "status": "ok",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "worker",
+        "target": "user",
+        "kind": "interrupted",
+        "payload": {
+          "reason": "worker_restart"
+        },
+        "status": "error",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "worker",
+        "target": "store",
+        "kind": "load",
+        "payload": {},
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "store",
+        "target": "worker",
+        "kind": "snapshot",
+        "payload": {
+          "completed": [
+            1,
+            2
+          ]
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      },
+      {
+        "id": "e7",
+        "source": "worker",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "completed": [
+            1,
+            2,
+            3
+          ],
+          "resumed": [
+            3
+          ]
+        },
+        "status": "ok",
+        "start_ms": 3600,
+        "end_ms": 4200
+      }
+    ],
+    "duration_ms": 4200,
+    "result": {
+      "completed": [
+        1,
+        2,
+        3
+      ],
+      "resumed": [
+        3
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "synthetic",
+    "id": "idempotency",
+    "title": "Idempotency Key",
+    "description": "Una risposta persa induce un retry con la stessa chiave, senza replicare l'effetto.",
+    "takeaway": "Il servizio associa chiave e risultato: una richiesta ripetuta non modifica di nuovo lo stato.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utente",
+        "role": "human",
+        "x": 90,
+        "y": 170
+      },
+      {
+        "id": "agent",
+        "label": "Order Agent",
+        "role": "agent",
+        "x": 315,
+        "y": 170
+      },
+      {
+        "id": "tool",
+        "label": "Order API",
+        "role": "tool",
+        "x": 590,
+        "y": 170
+      }
+    ],
+    "events": [
+      {
+        "id": "e1",
+        "source": "user",
+        "target": "agent",
+        "kind": "request",
+        "payload": {
+          "order": "ABC"
+        },
+        "status": "ok",
+        "start_ms": 0,
+        "end_ms": 600
+      },
+      {
+        "id": "e2",
+        "source": "agent",
+        "target": "tool",
+        "kind": "create",
+        "payload": {
+          "key": "order-ABC",
+          "attempt": 1
+        },
+        "status": "ok",
+        "start_ms": 600,
+        "end_ms": 1200
+      },
+      {
+        "id": "e3",
+        "source": "tool",
+        "target": "agent",
+        "kind": "timeout",
+        "payload": {
+          "lost": true
+        },
+        "status": "error",
+        "start_ms": 1200,
+        "end_ms": 1800
+      },
+      {
+        "id": "e4",
+        "source": "agent",
+        "target": "tool",
+        "kind": "create",
+        "payload": {
+          "key": "order-ABC",
+          "attempt": 2
+        },
+        "status": "ok",
+        "start_ms": 1800,
+        "end_ms": 2400
+      },
+      {
+        "id": "e5",
+        "source": "tool",
+        "target": "agent",
+        "kind": "result",
+        "payload": {
+          "order_id": "O1",
+          "duplicate": true
+        },
+        "status": "ok",
+        "start_ms": 2400,
+        "end_ms": 3000
+      },
+      {
+        "id": "e6",
+        "source": "agent",
+        "target": "user",
+        "kind": "response",
+        "payload": {
+          "order_id": "O1",
+          "effects": 1,
+          "attempts": 2
+        },
+        "status": "ok",
+        "start_ms": 3000,
+        "end_ms": 3600
+      }
+    ],
+    "duration_ms": 3600,
+    "result": {
+      "order_id": "O1",
+      "effects": 1,
+      "attempts": 2
+    }
   }
 ]
