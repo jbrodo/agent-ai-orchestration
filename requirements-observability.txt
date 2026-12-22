@@ -1,2 +1,7 @@
-# Optional; no hosted backend or exporter is installed by this requirement.
-opentelemetry-sdk>=1.30,<2
+# Optional educational SDKs, direct versions verified on Python 3.12.
+# No hosted service or backend is required; not a transitive lockfile.
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+logfire==6.3.0
+langfuse==5.3.0
+langsmith==0.18.2

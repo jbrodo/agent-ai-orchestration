@@ -122,3 +122,9 @@ Replay Anime.js locale, transizioni Closed/Open/Half-open, timeline, log ed expo
 [Confronto sincronizzato](docs/frameworks.html) con otto esecuzioni SDK locali verificate: Pydantic AI 2.83.0, Strands Agents 1.70.0, LangChain 1.7.1, LangGraph 1.3.5, per ABC e XYZ. I primi tre usano modelli deterministici che leggono il risultato del tool; LangGraph usa un nodo esplicito senza modello. Il replay Anime.js mostra trace normalizzate del callback, non tutti gli eventi interni, con tempi virtuali.
 
 Rigenera la fixture pubblica dopo aver installato requirements-lab.txt in un ambiente Python 3.12: `python -m lab.arena --output docs/data/framework-arena.json`. Il generatore rifiuta i tentativi di connessione Internet/DNS a livello socket Python e scrive soltanto se tutti gli otto run passano. Non è una sandbox di sicurezza completa. La fonte Python viene inclusa verbatim nella fixture. Nessun SDK è vendorizzato nel sito; nessun servizio LLM o tracing remoto attivato.
+
+### V2.6 · Observability Arena
+
+[Confronto SDK](docs/telemetry.html): otto trace misurate di OpenTelemetry 1.46.2, Logfire 6.3.0, Langfuse 5.3.0 e LangSmith 0.18.2, in due scenari (successo / errore). I sink sono locali: OTLP HTTP/protobuf e Run API JSON su loopback, exporter in memoria per Logfire/Langfuse. Non ci sono backend hosted. Waterfall, identificativi, gerarchia e import/export OTLP JSON ridotto (singola trace con ID esadecimali, senza attributi completi, UUID LangSmith non convertiti).
+
+Esecuzione: `python -m pip install -r requirements-observability.txt` e `python -m lab.observability_arena`. Versioni dirette fissate, non lockfile transitivo. Guida: [Observability Arena](design/observability-arena.md). Configurazione Collector debug inclusa, esecuzione Docker non collaudata.

@@ -33,7 +33,7 @@ class PrivacyTests(unittest.TestCase):
             # SVG namespace is a string identifier, not a network request.
             self.assertNotIn(marker,code.replace("http://www.w3.org/2000/svg",""))
         self.assertIn("connect-src 'self'",(ROOT/"index.html").read_text())
-        for name in ("style.css","academy.css","observability.css","story.css","resilience.css","arena.css"):
+        for name in ("style.css","academy.css","observability.css","story.css","resilience.css","arena.css","telemetry.css"):
             css=(ROOT/name).read_text()
             self.assertNotIn("@import",css)
             self.assertNotIn("url(",css)
@@ -66,6 +66,12 @@ class PrivacyTests(unittest.TestCase):
         for marker in ("document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
             self.assertNotIn(marker,code)
         self.assertIn("connect-src 'self'",(ROOT/"frameworks.html").read_text())
+
+    def test_telemetry_has_local_assets(self):
+        code=(ROOT/"telemetry.mjs").read_text().replace("http://www.w3.org/2000/svg","")
+        for marker in ("document.cookie","localStorage","sessionStorage","sendBeacon","https://","http://"):
+            self.assertNotIn(marker,code)
+        self.assertIn("connect-src 'self'",(ROOT/"telemetry.html").read_text())
 
     def test_every_page_is_locked_to_own_origin(self):
         for html in ROOT.glob("*.html"):

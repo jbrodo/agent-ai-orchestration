@@ -37,3 +37,7 @@ Resilience Lab: modello deterministico separato dalla vista. Arrivi fissi, servi
 ## Incremento V2.5
 
 Framework Arena sostituisce la pagina comparativa statica con quattro replay normalizzati sincronizzati, prodotto selezionabile, ispezione payload e codice originale, export delle quattro trace del prodotto. Fixture generata da otto esecuzioni SDK locali verificate; versione e origine sono esplicite. Unico clock Anime.js, nessun framework Python nel browser; il replay non è esecuzione del codice né confronto di performance.
+
+## Incremento V2.6
+
+Observability Arena: selezione scenario successo/errore, quattro schede SDK, waterfall selezionabile e dettaglio ID/timestamp; le durate sono misurate dagli SDK ma non confrontabili come benchmark. Import OTLP JSON ristretto a una trace completa (max 100 span, 1 MB) con ID esadecimali; nessun upload e attributi scartati. Export OTLP ridotto dalla fixture solo per SDK con ID OTLP; niente conversione inventata degli UUID LangSmith. Tutti gli SDK hanno sink locali verificati; configurazione Collector distinta dal ricevitore di test.

@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "kind": "observability-arena",
+  "timing": "measured",
+  "capture": "real SDK local sinks; allowlisted fields",
+  "runtimes": [
+    {
+      "id": "otel",
+      "version": "1.46.2",
+      "transport": "OTLP HTTP/protobuf · ricevitore loopback",
+      "cases": {
+        "success": {
+          "result": {
+            "stock": 42
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "03f3c0a707afc55420cefab9375ce98c",
+              "id": "ef62dc59f1f14c29",
+              "parent_id": null,
+              "start_ns": "1797895430338027089",
+              "end_ns": "1797895430341677103",
+              "status": "ok"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "03f3c0a707afc55420cefab9375ce98c",
+              "id": "962df374f11fdd70",
+              "parent_id": "ef62dc59f1f14c29",
+              "start_ns": "1797895430338081483",
+              "end_ns": "1797895430338105316",
+              "status": "ok"
+            }
+          ]
+        },
+        "error": {
+          "result": {
+            "error": "unknown_product"
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "f2cf92e8820bdeb1e083ae07a9ea6b48",
+              "id": "bbf0972d6cdbfebe",
+              "parent_id": null,
+              "start_ns": "1797895430343618787",
+              "end_ns": "1797895430347534162",
+              "status": "error"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "f2cf92e8820bdeb1e083ae07a9ea6b48",
+              "id": "d0e47f9f447511ef",
+              "parent_id": "bbf0972d6cdbfebe",
+              "start_ns": "1797895430343649165",
+              "end_ns": "1797895430345593129",
+              "status": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "logfire",
+      "version": "6.3.0",
+      "transport": "OpenTelemetry · exporter in memoria",
+      "cases": {
+        "success": {
+          "result": {
+            "stock": 42
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "01a29aeb218123bc5de525f54540d43e",
+              "id": "f77e6da6da09d30f",
+              "parent_id": null,
+              "start_ns": "1797895430529220492",
+              "end_ns": "1797895430529950128",
+              "status": "ok"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "01a29aeb218123bc5de525f54540d43e",
+              "id": "9b1f2b3a50402da7",
+              "parent_id": "f77e6da6da09d30f",
+              "start_ns": "1797895430529483341",
+              "end_ns": "1797895430529589436",
+              "status": "ok"
+            }
+          ]
+        },
+        "error": {
+          "result": {
+            "error": "unknown_product"
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "01a29aeb21820090b24b1817732397ed",
+              "id": "c919e15533f168ae",
+              "parent_id": null,
+              "start_ns": "1797895430530160166",
+              "end_ns": "1797895430531285429",
+              "status": "error"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "01a29aeb21820090b24b1817732397ed",
+              "id": "4184572f106ae5d1",
+              "parent_id": "c919e15533f168ae",
+              "start_ns": "1797895430530258924",
+              "end_ns": "1797895430530875266",
+              "status": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "langfuse",
+      "version": "5.3.0",
+      "transport": "OpenTelemetry · exporter in memoria",
+      "cases": {
+        "success": {
+          "result": {
+            "stock": 42
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "87163ffc2fa51d6f5729d6f8b6f6d1bb",
+              "id": "b45c3625719001d6",
+              "parent_id": null,
+              "start_ns": "1797895430992684613",
+              "end_ns": "1797895430993264815",
+              "status": "ok"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "87163ffc2fa51d6f5729d6f8b6f6d1bb",
+              "id": "482e5ca767c8c984",
+              "parent_id": "b45c3625719001d6",
+              "start_ns": "1797895430993123245",
+              "end_ns": "1797895430993227365",
+              "status": "ok"
+            }
+          ]
+        },
+        "error": {
+          "result": {
+            "error": "unknown_product"
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "d553bca6642ee0a7223bf9a2b7f6c9a4",
+              "id": "535b47fc62108d7e",
+              "parent_id": null,
+              "start_ns": "1797895430993623791",
+              "end_ns": "1797895430997497756",
+              "status": "error"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "d553bca6642ee0a7223bf9a2b7f6c9a4",
+              "id": "67c51b90c65c4ae0",
+              "parent_id": "535b47fc62108d7e",
+              "start_ns": "1797895430993736499",
+              "end_ns": "1797895430997161132",
+              "status": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "langsmith",
+      "version": "0.18.2",
+      "transport": "Run API JSON · ricevitore loopback",
+      "cases": {
+        "success": {
+          "result": {
+            "stock": 42
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "d7eec2ef-e900-40bf-8432-0b537ab11f65",
+              "id": "d7eec2ef-e900-40bf-8432-0b537ab11f65",
+              "parent_id": null,
+              "start_ns": "1797895431421554000",
+              "end_ns": "1797895431434382000",
+              "status": "ok"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "d7eec2ef-e900-40bf-8432-0b537ab11f65",
+              "id": "e16c4141-48c9-45a5-bb8f-83e12e7ef83e",
+              "parent_id": "d7eec2ef-e900-40bf-8432-0b537ab11f65",
+              "start_ns": "1797895431426079000",
+              "end_ns": "1797895431431490000",
+              "status": "ok"
+            }
+          ]
+        },
+        "error": {
+          "result": {
+            "error": "unknown_product"
+          },
+          "spans": [
+            {
+              "name": "agent.run",
+              "trace_id": "cddd6810-b0e5-4485-bfd2-7daa18d1ff62",
+              "id": "cddd6810-b0e5-4485-bfd2-7daa18d1ff62",
+              "parent_id": null,
+              "start_ns": "1797895431436284000",
+              "end_ns": "1797895431442054000",
+              "status": "error"
+            },
+            {
+              "name": "inventory.lookup",
+              "trace_id": "cddd6810-b0e5-4485-bfd2-7daa18d1ff62",
+              "id": "7e1f7882-7434-43db-9503-68702c15912a",
+              "parent_id": "cddd6810-b0e5-4485-bfd2-7daa18d1ff62",
+              "start_ns": "1797895431438710000",
+              "end_ns": "1797895431440450000",
+              "status": "error"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
