@@ -146,3 +146,7 @@ Il [catalogo](docs/index.html#catalog) comprende 22 lezioni: 20 pattern sintetic
 ### V2.10 · Security & Guardrails Lab
 
 [Laboratorio di sicurezza](docs/security.html): sette scenari sintetici con pipeline a cinque gate, controllo della provenienza, permessi, schema e minimizzazione, decisione umana e validazione del risultato. Replay passo-passo, inspector e audit in memoria. Nessuna azione reale, nessun LLM né garanzia di sicurezza di produzione. [Guida e limiti](design/security-lab.md); CLI: `node lab/security-demo.mjs`.
+
+### V2.11 · Evaluation Arena
+
+[Evaluation Arena](docs/evaluation.html): nove casi sintetici, quattro strategie eseguite localmente, answer exact match, tool sequence, errori critici e regressioni per caso. Matrice comparativa e replay dei due percorsi. Gate iniziale bloccato nonostante l'8/9 della candidate regressiva. Nessun LLM né benchmark reale. [Guida e limiti](design/evaluation-arena.md); CLI: `node lab/evaluation-demo.mjs`.

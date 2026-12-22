@@ -57,3 +57,7 @@ Memory & Context Lab: confronto simultaneo delle tre strategie, inspector dei re
 ## Incremento V2.10
 
 Security & Guardrails Lab: pipeline originale con cinque controlli, scenario sintetico selezionabile, avanzamento manuale o automatico, approvazione/rifiuto e audit visibile. L'output non compare prima del suo gate; la proposta resta distinta dal payload minimizzato. Il modello JS puro è riutilizzato da CLI e test; nessuna azione reale, autenticazione, LLM o prova di sicurezza. CSS con supporto movimento ridotto; nessuna nuova dipendenza o storage.
+
+## Incremento V2.11
+
+Evaluation Arena: confronto baseline/candidate sul medesimo dataset, indicatori con numeratore e denominatore, matrice case-level selezionabile, eventi reali delle funzioni sintetiche e gate regressioni/criticità. Modello puro condiviso da pagina, CLI e test; animazioni CSS riducibili. Non è un benchmark LLM, non usa servizi ospitati o persistenza.
